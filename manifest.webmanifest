@@ -1,0 +1,18 @@
+{
+  "name": "太空探險九九乘法",
+  "short_name": "太空乘法",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e29",
+  "theme_color": "#354ba0",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
