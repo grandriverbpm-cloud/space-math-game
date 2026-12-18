@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<title>太空探險九九乘法</title>
+<style>
+body{
+background:radial-gradient(circle at top,#354ba0,#090e29);
+color:white;
+font-family:system-ui,sans-serif;
+text-align:center;
+min-height:100vh;
+margin:0;
+padding:20px;
+box-sizing:border-box;
+}
+main{max-width:500px;margin:auto}
+h1{font-size:28px}
+#rocket{font-size:70px}
+#question{font-size:55px;font-weight:bold;margin:30px 0}
+#stars{font-size:30px}
+button{
+background:#ffe078;
+color:#17204c;
+border:0;
+border-radius:16px;
+padding:18px;
+font-size:28px;
+font-weight:bold;
+margin:5px;
+cursor:pointer;
+}
+#answers button{min-width:26%}
+#message{font-size:22px;min-height:60px}
+.small{font-size:16px;background:#a4eaff}
+.panel{
+background:#ffffff18;
+border-radius:24px;
+padding:18px;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>🚀 太空探險九九乘法</h1>
+<div id="rocket">👨‍🚀 🚀 🪐</div>
+<div class="panel">
+<p id="level"></p>
+<div id="stars"></div>
+<div id="question"></div>
+<div id="answers"></div>
+<p id="message"></p>
+<button id="next" class="small" hidden>下一題</button>
+</div>
+<button class="small" onclick="showStats()">家長模式</button>
+<p id="stats"></p>
+</main>
+<script>
+let level=1,step=0,correct=0,total=0;
+let a,b,result,wrong=false,locked=false;
+let started=0,times=[];
+let mistakes={};
+try{
+let saved=JSON.parse(localStorage.getItem("mathStats"));
+if(saved){
+correct=saved.correct;
+total=saved.total;
+mistakes=saved.mistakes;
+times=saved.times||[];
+}
+}catch(e){}
+const el=id=>document.getElementById(id);
+function save(){
+try{
+localStorage.setItem("mathStats",
+JSON.stringify({correct,total,mistakes,times}));
+}catch(e){}
+}
+function question(){
+wrong=false;
+locked=false;
+el("next").hidden=true;
+a=2+Math.floor(Math.random()*8);
+b=2+Math.floor(Math.random()*8);
+let keys=Object.keys(mistakes);
+if(keys.length&&Math.random()<0.35){
+[a,b]=keys[Math.floor(Math.random()*keys.length)].split("x").map(Number);
+}
+result=a*b;
+el("level").textContent="🪐 第 "+level+" 顆星球｜第 "+(step+1)+"/5 題";
+el("stars").textContent="⭐".repeat(step)+"☆".repeat(5-step);
+el("question").textContent=a+" × "+b+" = ?";
+el("message").textContent="選出正確答案！";
+let choices=new Set([result]);
+while(choices.size<3){
+let n=result+Math.floor(Math.random()*17)-8;
+if(n>0&&n<=81)choices.add(n);
+}
+let arr=[...choices];
+for(let i=arr.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[arr[i],arr[j]]=[arr[j],arr[i]];
+}
+el("answers").innerHTML="";
+arr.forEach(n=>{
+let btn=document.createElement("button");
+btn.textContent=n;
+btn.onclick=()=>answer(n,btn);
+el("answers").appendChild(btn);
+});
+started=Date.now();
+}
+function answer(n,btn){
+if(locked)return;
+if(n!==result){
+if(!wrong){
+total++;
+let key=a+"x"+b;
+mistakes[key]=(mistakes[key]||0)+1;
+wrong=true;
+save();
+}
+btn.disabled=true;
+btn.style.opacity="0.4";
+el("message").textContent="💪 再想一想，你可以的！";
+return;
+}
+locked=true;
+if(!wrong){
+total++;
+correct++;
+times.push((Date.now()-started)/1000);
+}
+save();
+step++;
+btn.style.background="#70efa3";
+el("stars").textContent="⭐".repeat(step)+"☆".repeat(5-step);
+el("message").textContent=step===5?"🏆 星球探索成功！":"🎉 答對了！太棒了！";
+el("next").textContent=step===5?"🚀 前往下一顆星球":"下一題 ➜";
+el("next").hidden=false;
+}
+el("next").onclick=()=>{
+if(step===5){level++;step=0;}
+question();
+};
+function showStats(){
+let rate=total?Math.round(correct/total*100):0;
+let avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1):0;
+let list=Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+"（"+v+"次）").join("、");
+el("stats").textContent="首次答對率："+rate+"%｜練習："+total+"題｜平均答對時間："+avg+"秒｜常錯題："+(list||"無");
+}
+question();
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
