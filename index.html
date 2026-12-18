@@ -1,129 +1,257 @@
+ 
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空探險九九乘法</title>
+<title>太空探險九九乘法 V2</title>
 <style>
+*{box-sizing:border-box}
 body{
-background:radial-gradient(circle at top,#354ba0,#090e29);
-color:white;
+margin:0;color:white;
 font-family:system-ui,sans-serif;
-text-align:center;
-min-height:100vh;
-margin:0;
-padding:20px;
-box-sizing:border-box;
+background:radial-gradient(ellipse at top,#34478c,#080b24 80%);
+min-height:100vh;text-align:center
 }
-main{max-width:500px;margin:auto}
-h1{font-size:28px}
-#rocket{font-size:70px}
-#question{font-size:55px;font-weight:bold;margin:30px 0}
-#stars{font-size:30px}
-button{
-background:#ffe078;
-color:#17204c;
-border:0;
-border-radius:16px;
-padding:18px;
-font-size:28px;
-font-weight:bold;
-margin:5px;
-cursor:pointer;
+main{max-width:600px;margin:auto;padding:16px}
+header{display:flex;justify-content:flex-end;gap:10px}
+button{cursor:pointer;touch-action:manipulation;border:0;font-weight:bold}
+.tool{background:#ffffff18;color:white;font-size:22px;border-radius:14px;padding:12px;user-select:none;touch-action:none}
+h1{font-size:26px}
+.sky{height:230px;position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(circle,#34447855,transparent)}
+.starfield{position:absolute;inset:0;pointer-events:none}
+.dot{position:absolute;background:white;border-radius:50%;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
+#planet{
+position:absolute;width:140px;height:140px;
+border-radius:50%;left:50%;top:22px;
+transform:translateX(-50%);
+box-shadow:inset -22px -15px 28px #0007,0 0 35px #ffffff33;
+animation:float 4s ease-in-out infinite
 }
-#answers button{min-width:26%}
-#message{font-size:22px;min-height:60px}
-.small{font-size:16px;background:#a4eaff}
+@keyframes float{
+50%{transform:translate(-50%,-8px)}
+}
+#planet.saturn:after{
+content:"";position:absolute;
+width:185%;height:30%;
+border:12px solid #d7c29a;
+border-radius:50%;left:-42%;top:35%;
+transform:rotate(-22deg)
+}
+#rocket{
+position:absolute;bottom:0;left:12%;
+font-size:58px;z-index:3
+}
+.fly{animation:fly 2s ease-in-out forwards}
+@keyframes fly{
+0%{transform:translate(0,0) rotate(-15deg)}
+60%{transform:translate(150px,-160px) scale(.8)}
+100%{transform:translate(240px,-300px) scale(.2);opacity:0}
+}
+.bounce{animation:bounce .5s ease}
+@keyframes bounce{50%{transform:translateY(-25px)}}
 .panel{
-background:#ffffff18;
-border-radius:24px;
-padding:18px;
+background:#ffffff15;border:1px solid #ffffff30;
+border-radius:25px;padding:18px;margin:12px 0
 }
+#planetName{font-size:25px;font-weight:bold;color:#ffe181}
+#question{font-size:clamp(45px,12vw,70px);font-weight:900;margin:22px 0}
+#stars{font-size:29px;letter-spacing:4px}
+#answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.answer{
+background:#ffe078;color:#18204b;
+border-radius:18px;padding:22px 4px;
+font-size:32px
+}
+.answer:disabled{opacity:.4}
+#message{min-height:52px;font-size:20px;font-weight:bold}
+.small{background:#a4eaff;color:#17204b;padding:14px 20px;border-radius:14px;font-size:18px}
+[hidden]{display:none!important}
+#arrival{position:fixed;inset:0;background:#090e29f5;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+.arrivalBox{max-width:450px;width:100%;padding:24px;border-radius:28px;background:#25366c}
+#arrivalIcon{font-size:110px;animation:arrive 1s ease}
+@keyframes arrive{from{transform:scale(.1) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+#arrivalName{font-size:32px;color:#ffe078}
+#stats{line-height:1.9;text-align:left;white-space:pre-line}
+#parent{position:fixed;inset:0;background:#080d24f5;z-index:20;overflow:auto;padding:25px}
 </style>
 </head>
 <body>
 <main>
+<header>
+<button class="tool" id="sound">🔊</button>
+<button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
+</header>
 <h1>🚀 太空探險九九乘法</h1>
-<div id="rocket">👨‍🚀 🚀 🪐</div>
+<div class="sky">
+<div class="starfield" id="starfield"></div>
+<div id="planet"></div>
+<div id="rocket">🚀</div>
+</div>
+<div id="planetName"></div>
 <div class="panel">
 <p id="level"></p>
 <div id="stars"></div>
 <div id="question"></div>
 <div id="answers"></div>
 <p id="message"></p>
-<button id="next" class="small" hidden>下一題</button>
+<button class="small" id="next" hidden>下一題 ➜</button>
 </div>
-<button class="small" onclick="showStats()">家長模式</button>
-<p id="stats"></p>
 </main>
+
+<div id="arrival" hidden>
+<div class="arrivalBox">
+<div id="arrivalIcon"></div>
+<h2>🎉 成功抵達！</h2>
+<h2 id="arrivalName"></h2>
+<p id="arrivalFact"></p>
+<button class="small" id="replay">🔊 再聽一次</button>
+<p><button class="small" id="continue">繼續探險 🚀</button></p>
+</div>
+</div>
+
+<div id="parent" hidden>
+<h2>🔒 家長模式</h2>
+<div class="panel" id="stats"></div>
+<p><button class="small" id="closeParent">返回遊戲</button></p>
+</div>
+
 <script>
+const el=id=>document.getElementById(id);
+const planets=[
+["地球","Earth","🌍","radial-gradient(circle at 35% 30%,#72d58b,#257ec8 55%,#123c88)","地球是我們的家。"],
+["火星","Mars","🔴","radial-gradient(circle at 30% 30%,#ffc087,#c64e2d 60%,#70251c)","火星又叫紅色星球。"],
+["木星","Jupiter","🟠","repeating-linear-gradient(8deg,#c99c78 0px,#e7c6a0 18px,#986c55 30px,#f2d8b7 44px)","木星是太陽系最大的行星。"],
+["土星","Saturn","🪐","linear-gradient(20deg,#9d8057,#f3d7a0,#bfa275)","土星有非常漂亮的行星環。"],
+["天王星","Uranus","🔵","radial-gradient(circle at 30% 30%,#c3f6ff,#64b6c8)","天王星看起來是淡藍綠色的。"],
+["海王星","Neptune","🔵","radial-gradient(circle at 30% 30%,#72aaff,#2248bb)","海王星是距離太陽最遠的行星。"],
+["水星","Mercury","⚪","radial-gradient(circle at 30% 30%,#c6c2b9,#77736c)","水星是最靠近太陽的行星。"],
+["金星","Venus","🟡","radial-gradient(circle at 30% 30%,#ffe3a2,#c98c45)","金星是太陽系最熱的行星。"]
+];
+
 let level=1,step=0,correct=0,total=0;
 let a,b,result,wrong=false,locked=false;
-let started=0,times=[];
-let mistakes={};
+let started=0,times=[],mistakes={};
+let muted=false,arrived=0,audio,hold;
 try{
-let saved=JSON.parse(localStorage.getItem("mathStats"));
-if(saved){
-correct=saved.correct;
-total=saved.total;
-mistakes=saved.mistakes;
-times=saved.times||[];
+const s=JSON.parse(localStorage.getItem("mathStats"));
+if(s){
+correct=s.correct||0;
+total=s.total||0;
+times=s.times||[];
+mistakes=s.mistakes||{};
 }
+muted=localStorage.getItem("muted")==="true";
 }catch(e){}
-const el=id=>document.getElementById(id);
+
 function save(){
 try{
-localStorage.setItem("mathStats",
-JSON.stringify({correct,total,mistakes,times}));
+localStorage.setItem("mathStats",JSON.stringify({correct,total,times,mistakes}));
 }catch(e){}
 }
+
+for(let i=0;i<55;i++){
+const d=document.createElement("i");
+d.className="dot";
+d.style.left=Math.random()*100+"%";
+d.style.top=Math.random()*100+"%";
+d.style.width=d.style.height=(1+Math.random()*3)+"px";
+d.style.animationDelay=Math.random()*3+"s";
+el("starfield").appendChild(d);
+}
+
+function tone(freq,delay=0,duration=.15){
+if(muted)return;
+try{
+audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+audio.resume();
+const o=audio.createOscillator();
+const g=audio.createGain();
+const t=audio.currentTime+delay;
+o.type="sine";
+o.frequency.value=freq;
+g.gain.setValueAtTime(.09,t);
+g.gain.exponentialRampToValueAtTime(.001,t+duration);
+o.connect(g);
+g.connect(audio.destination);
+o.start(t);
+o.stop(t+duration);
+}catch(e){}
+}
+
+function speakPlanet(){
+if(muted||!("speechSynthesis" in window))return;
+const p=planets[arrived];
+speechSynthesis.cancel();
+const zh=new SpeechSynthesisUtterance("恭喜你抵達"+p[0]+"！"+p[4]);
+zh.lang="zh-TW";
+zh.rate=.85;
+const en=new SpeechSynthesisUtterance("Welcome to "+p[1]+"! "+p[1]);
+en.lang="en-US";
+en.rate=.8;
+speechSynthesis.speak(zh);
+speechSynthesis.speak(en);
+}
+
+function showPlanet(){
+const p=planets[(level-1)%planets.length];
+el("planet").style.background=p[3];
+el("planet").className=p[0]==="土星"?"saturn":"";
+el("planetName").textContent=p[0]+" "+p[1];
+}
+
 function question(){
 wrong=false;
 locked=false;
 el("next").hidden=true;
 a=2+Math.floor(Math.random()*8);
 b=2+Math.floor(Math.random()*8);
-let keys=Object.keys(mistakes);
-if(keys.length&&Math.random()<0.35){
+const keys=Object.keys(mistakes);
+if(keys.length&&Math.random()<.35){
 [a,b]=keys[Math.floor(Math.random()*keys.length)].split("x").map(Number);
 }
 result=a*b;
-el("level").textContent="🪐 第 "+level+" 顆星球｜第 "+(step+1)+"/5 題";
+showPlanet();
+el("level").textContent="第 "+level+" 關｜第 "+(step+1)+" / 5 題";
 el("stars").textContent="⭐".repeat(step)+"☆".repeat(5-step);
 el("question").textContent=a+" × "+b+" = ?";
 el("message").textContent="選出正確答案！";
-let choices=new Set([result]);
+const choices=new Set([result]);
 while(choices.size<3){
-let n=result+Math.floor(Math.random()*17)-8;
+const n=result+Math.floor(Math.random()*17)-8;
 if(n>0&&n<=81)choices.add(n);
 }
-let arr=[...choices];
+const arr=[...choices];
 for(let i=arr.length-1;i>0;i--){
-let j=Math.floor(Math.random()*(i+1));
+const j=Math.floor(Math.random()*(i+1));
 [arr[i],arr[j]]=[arr[j],arr[i]];
 }
 el("answers").innerHTML="";
 arr.forEach(n=>{
-let btn=document.createElement("button");
+const btn=document.createElement("button");
+btn.className="answer";
 btn.textContent=n;
 btn.onclick=()=>answer(n,btn);
 el("answers").appendChild(btn);
 });
 started=Date.now();
 }
+
 function answer(n,btn){
 if(locked)return;
 if(n!==result){
+tone(330);
 if(!wrong){
 total++;
-let key=a+"x"+b;
+const key=a+"x"+b;
 mistakes[key]=(mistakes[key]||0)+1;
 wrong=true;
 save();
 }
 btn.disabled=true;
-btn.style.opacity="0.4";
 el("message").textContent="💪 再想一想，你可以的！";
 return;
 }
@@ -135,22 +263,88 @@ times.push((Date.now()-started)/1000);
 }
 save();
 step++;
+tone(660);
+tone(880,.13);
+tone(1046,.26);
 btn.style.background="#70efa3";
+for(const x of el("answers").children){
+if(x!==btn)x.disabled=true;
+}
+el("rocket").className="";
+void el("rocket").offsetWidth;
+el("rocket").className="bounce";
 el("stars").textContent="⭐".repeat(step)+"☆".repeat(5-step);
-el("message").textContent=step===5?"🏆 星球探索成功！":"🎉 答對了！太棒了！";
-el("next").textContent=step===5?"🚀 前往下一顆星球":"下一題 ➜";
+el("message").textContent=step===5?"🏆 任務完成！準備發射！":"🎉 答對了！太棒了！";
+el("next").textContent=step===5?"🚀 飛往下一顆星球":"下一題 ➜";
 el("next").hidden=false;
 }
+
+function launch(){
+el("next").hidden=true;
+el("message").textContent="🚀 火箭發射！";
+el("rocket").className="fly";
+for(let i=0;i<10;i++)tone(130+i*45,i*.14,.2);
+setTimeout(()=>{
+arrived=level%planets.length;
+const p=planets[arrived];
+el("arrivalIcon").textContent=p[2];
+el("arrivalName").textContent=p[0]+" "+p[1];
+el("arrivalFact").textContent=p[4];
+el("arrival").hidden=false;
+tone(523);
+tone(659,.15);
+tone(784,.3);
+tone(1046,.45,.4);
+setTimeout(speakPlanet,900);
+},2000);
+}
+
 el("next").onclick=()=>{
-if(step===5){level++;step=0;}
+if(step===5)launch();
+else question();
+};
+
+el("continue").onclick=()=>{
+if("speechSynthesis" in window)speechSynthesis.cancel();
+el("arrival").hidden=true;
+el("rocket").className="";
+level++;
+step=0;
 question();
 };
-function showStats(){
-let rate=total?Math.round(correct/total*100):0;
-let avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1):0;
-let list=Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+"（"+v+"次）").join("、");
-el("stats").textContent="首次答對率："+rate+"%｜練習："+total+"題｜平均答對時間："+avg+"秒｜常錯題："+(list||"無");
+
+el("replay").onclick=speakPlanet;
+
+function soundIcon(){
+el("sound").textContent=muted?"🔇":"🔊";
 }
+el("sound").onclick=()=>{
+muted=!muted;
+soundIcon();
+try{localStorage.setItem("muted",muted)}catch(e){}
+if(muted&&"speechSynthesis" in window)speechSynthesis.cancel();
+if(!muted)tone(660);
+};
+soundIcon();
+
+function showStats(){
+const rate=total?Math.round(correct/total*100):0;
+const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1):0;
+const list=Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k.replace("x"," × ")+"（"+v+"次）").join("\n");
+el("stats").textContent="首次答對率："+rate+"%\n練習題數："+total+"\n平均首次答對時間："+avg+" 秒\n\n需要加強的題目：\n"+(list||"目前沒有");
+el("parent").hidden=false;
+}
+
+el("lock").onpointerdown=e=>{
+e.preventDefault();
+hold=setTimeout(showStats,2000);
+};
+for(const event of ["pointerup","pointercancel","pointerleave"]){
+el("lock").addEventListener(event,()=>clearTimeout(hold));
+}
+el("lock").oncontextmenu=e=>e.preventDefault();
+el("closeParent").onclick=()=>el("parent").hidden=true;
+
 question();
 if("serviceWorker" in navigator){
 navigator.serviceWorker.register("./sw.js").catch(()=>{});
