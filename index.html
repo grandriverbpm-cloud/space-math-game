@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3.2</title>
+<title>太空數學大冒險 V3.3</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -228,6 +228,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mission.table-test .sky,#mission.table-test #planetName{display:none}
 #mission.table-test .panel{grid-column:1;grid-row:1;padding:clamp(10px,2.5vmin,24px)}
 #mission.table-test #stars{font-size:clamp(16px,4.5vmin,29px)}
+/* V3.3 – difficulty controls */
+.modeArea{display:grid;gap:var(--g);min-width:0}
+#difficultyBar{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1.3fr);align-items:center;gap:5px;text-align:left}
+#difficultyBar label{font-size:clamp(11px,2.6vmin,15px);color:#c5dcff;white-space:nowrap}
+#difficultyBar select{width:100%;min-width:0;min-height:34px;background:#273a70;color:white;border:1px solid #ffffff50;border-radius:10px;padding:5px 4px;font-size:clamp(12px,3vmin,17px);font-weight:700}
+#difficultyBar select:disabled{opacity:.82}
+#mission #question{font-size:clamp(26px,8.2vw,72px)}
+#mission .answer.remainder{font-size:clamp(20px,5vw,34px);line-height:1.15;white-space:normal}
+@media(orientation:landscape){#mission #question{font-size:clamp(28px,9vmin,76px)}#mission .answer.remainder{font-size:clamp(17px,4.8vmin,34px)}}
+@media(orientation:portrait) and (max-height:650px){#mission:not(.table-test){grid-template-rows:minmax(30px,.7fr) auto minmax(242px,3fr)}#difficultyBar select{min-height:30px}}
+@media(orientation:landscape) and (max-height:440px){#difficultyBar select{min-height:29px;padding:3px}#difficultyBar label{font-size:11px}#mission .panel{grid-template-rows:auto auto minmax(29px,1fr) minmax(38px,1fr) minmax(39px,auto)}}
 </style>
 </head>
 <body>
@@ -237,13 +248,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <button class="tool" id="sound">🔊</button>
 <button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
 </header>
-<div class="modeBar" aria-label="選擇練習模式">
+<div class="modeArea"><div class="modeBar" aria-label="選擇練習模式">
 <button data-mode="mul" aria-pressed="true">× 乘法</button>
 <button data-mode="add" aria-pressed="false">＋ 加法</button>
 <button data-mode="sub" aria-pressed="false">− 減法</button>
 <button data-mode="div" aria-pressed="false">÷ 除法</button>
 <button data-mode="recite" aria-pressed="false">📖 背九九</button>
 </div>
+<div id="difficultyBar" aria-label="難度設定"><label for="trainingMode">練習方式</label><select id="trainingMode"><option value="auto">自動升級</option><option value="fixed">固定難度</option></select><label for="difficultySelect">難度</label><select id="difficultySelect" aria-label="難度"></select></div></div>
 <div id="mission"><div class="sky">
 <div class="starfield" id="starfield"></div>
 <div id="planet"></div>
@@ -312,6 +324,26 @@ let muted=false,arrived=0,audio,hold,mode='mul',quizMode='mul',reciteN=2,reciteI
 let activeDeck=null,activeDeckKey='',roundGoal=5,flightBusy=false,speechId=0;
 const DECK_KEY='spaceMathV3Decks',MODE_NAMES={mul:'乘法',add:'加法',sub:'減法',div:'除法',seq:'隨機測驗'},SIGNS={mul:'×',add:'＋',sub:'−',div:'÷',seq:'×'},EN_OP={mul:'times',add:'plus',sub:'minus',div:'divided by',seq:'times'};
 let decks={};
+const TRAIN_KEY='spaceMathV33Training',ROUND_SIZE=20,MASTERY=18,LIMITS=[0,10,20,50,100,200];
+let training={},activeRank=1,activeProgress=null,activeTraining=null;
+try{const t=JSON.parse(localStorage.getItem(TRAIN_KEY));if(t&&typeof t==='object'&&!Array.isArray(t))training=t}catch(e){}
+const DIFF_LABELS={add:['10 以內','20 以內','50 以內','100 以內','200 以內'],sub:['10 以內','20 以內','50 以內','100 以內','200 以內'],mul:['九九乘法','10–19 × 個位','20–99 × 個位','兩位 × 兩位','進階兩位乘法'],div:['九九整除','進階整除','兩位數整除','三位數整除','有餘數除法']};
+function validRank(n){return Number.isInteger(n)&&n>=1&&n<=5?n:1}
+function configFor(m){let c=training[m];if(!c||typeof c!=='object'||Array.isArray(c))c=training[m]={kind:'auto',autoLevel:1,fixed:1,progress:{}};c.kind=c.kind==='fixed'?'fixed':'auto';c.autoLevel=validRank(c.autoLevel);c.fixed=validRank(c.fixed);if(!c.progress||typeof c.progress!=='object')c.progress={};return c}
+function progressFor(c,rank){const k=c.kind+rank;let p=c.progress[k];if(!p||!Number.isInteger(p.done)||p.done<0||p.done>ROUND_SIZE||!Number.isInteger(p.first)||p.first<0||p.first>p.done||!Number.isInteger(p.round)||p.round<1)p=c.progress[k]={done:0,first:0,round:1};return p}
+function saveTraining(){try{localStorage.setItem(TRAIN_KEY,JSON.stringify(training))}catch(e){}}
+function prepareTraining(m){const c=configFor(m);let rank=c.kind==='auto'?c.autoLevel:c.fixed,p=progressFor(c,rank);
+ if(p.done===ROUND_SIZE){const pass=p.first>=MASTERY;p.done=0;p.first=0;p.round++;if(c.kind==='auto'&&pass&&rank<5){rank=++c.autoLevel;p=progressFor(c,rank)}saveTraining()}
+ activeTraining=c;activeRank=rank;activeProgress=p;
+}
+function renderDifficulty(){const hidden=quizMode==='seq'||mode==='recite'&&el('mission').hidden;el('difficultyBar').hidden=hidden;if(hidden)return;
+ const c=configFor(quizMode),rank=c.kind==='auto'?c.autoLevel:c.fixed,sel=el('difficultySelect');
+ el('trainingMode').value=c.kind;sel.replaceChildren();DIFF_LABELS[quizMode].forEach((name,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent='Lv.'+(i+1)+' '+name;sel.append(o)});sel.value=String(rank);sel.disabled=c.kind==='auto';
+}
+function setTraining(kind,rank){if(quizMode==='seq'||el('mission').hidden)return;const c=configFor(quizMode);stopSpeech();cancelFlight();if(kind)c.kind=kind==='fixed'?'fixed':'auto';if(rank!==undefined)c.fixed=validRank(Number(rank));saveTraining();step=0;question(true)}
+el('trainingMode').onchange=()=>setTraining(el('trainingMode').value);
+el('difficultySelect').onchange=()=>setTraining(null,el('difficultySelect').value);
+const poolCache=new Map(),validatedDecks=new WeakSet();
 try{
  const s=JSON.parse(localStorage.getItem('mathStats'));
  if(s){correct=s.correct||0;total=s.total||0;times=s.times||[];mistakes=s.mistakes||{};modeStats=s.modeStats||{}}
@@ -386,28 +418,48 @@ function feedback(ok){
  el('message').textContent=(ok?'🎉 ':'💪 ')+f[0]+(f[1]?' '+f[1]:'');
  speak([[f[0],f[2]]],null);
 }
-function makePool(m,n=reciteN){
+function makePool(m,n=reciteN,rank=activeRank){
+ const key=m==='seq'?'seq'+n:m+rank;if(poolCache.has(key))return poolCache.get(key);
  const p=[];
- if(m==='seq'){for(let y=1;y<=9;y++)p.push([n,y]);return p}
- if(m==='mul'||m==='div'){for(let x=2;x<=9;x++)for(let y=2;y<=9;y++)p.push(m==='mul'?[x,y]:[x*y,x]);}
- else if(m==='add'){for(let x=0;x<=10;x++)for(let y=0;y<=10;y++)p.push([x,y]);}
- else if(m==='sub'){for(let x=0;x<=20;x++)for(let y=0;y<=Math.min(10,x);y++)p.push([x,y]);}
- return p;
+ if(m==='seq'){for(let y=1;y<=9;y++)p.push([n,y])}
+ else if(m==='add'||m==='sub'){
+  const low=rank===1?0:LIMITS[rank-1]+1,hi=LIMITS[rank];
+  if(m==='add'){for(let sum=low;sum<=hi;sum++)for(let x=0;x<=sum;x++)p.push([x,sum-x])}
+  else{for(let x=low;x<=hi;x++)for(let y=0;y<=x;y++)p.push([x,y])}
+ }else if(m==='mul'){
+  if(rank===1){for(let x=2;x<=9;x++)for(let y=2;y<=9;y++)p.push([x,y])}
+  else if(rank===2||rank===3){for(let x=rank===2?10:20;x<=(rank===2?19:99);x++)for(let y=2;y<=9;y++)p.push([x,y])}
+  else{for(let x=10;x<=99;x++)for(let y=10;y<=99;y++){const basic=x<=49&&y<=19;if((rank===4&&basic)||(rank===5&&!basic))p.push([x,y])}}
+ }else if(m==='div'){
+  if(rank===1){for(let x=2;x<=9;x++)for(let y=2;y<=9;y++)p.push([x*y,x])}
+  else if(rank===2){for(let d=2;d<=5;d++)for(let q=10;q<=19;q++)p.push([d*q,d])}
+  else if(rank===3){for(let d=2;d<=9;d++)for(let a=20;a<=99;a++)if(a%d===0&&a/d>=10&&!(d<=5&&a/d<=19))p.push([a,d])}
+  else if(rank===4){for(let d=2;d<=9;d++)for(let a=100;a<=999;a++)if(a%d===0)p.push([a,d])}
+  else{for(let d=2;d<=9;d++)for(let a=10;a<=999;a++)if(a%d!==0)p.push([a,d])}
+ }poolCache.set(key,p);return p;
 }
-function deckKey(m){return m==='seq'?'seqRandom'+reciteN:m}
+function deckKey(m){return m==='seq'?'seqRandom'+reciteN:activeRank===1&&(m==='mul'||m==='div')?m:m+'Lv'+activeRank}
 function deckFor(m){
- const key=deckKey(m),pool=makePool(m),valid=new Set(pool.map(p=>p.join(',')));
- let d=decks[key];
- if(!d||!Array.isArray(d.items)||d.items.length!==pool.length||new Set(d.items.map(p=>Array.isArray(p)?p.join(','):'')).size!==pool.length||!d.items.every(p=>Array.isArray(p)&&valid.has(p.join(',')))||!Number.isInteger(d.pos)||d.pos<0||d.pos>pool.length||!Number.isInteger(d.cycle)||d.cycle<1)d=null;
+ const key=deckKey(m),pool=makePool(m);let d=decks[key];
+ if(!d||!validatedDecks.has(d)){const valid=new Set(pool.map(p=>p.join(',')));
+  if(!d||!Array.isArray(d.items)||d.items.length!==pool.length||new Set(d.items.map(p=>Array.isArray(p)?p.join(','):'')).size!==pool.length||!d.items.every(p=>Array.isArray(p)&&valid.has(p.join(',')))||!Number.isInteger(d.pos)||d.pos<0||d.pos>pool.length||!Number.isInteger(d.cycle)||d.cycle<1)d=null;else validatedDecks.add(d)}
  if(!d||d.pos===pool.length){
   const previous=d?.items.at(-1)?.join(','),items=shuffle(pool);
   if(items[0].join(',')===previous)[items[0],items[1]]=[items[1],items[0]];
   if(m==='seq'&&(items.every((p,i)=>p[1]===i+1)||items.every((p,i)=>p[1]===9-i)))[items[1],items[4]]=[items[4],items[1]];
-  d=decks[key]={items,pos:0,cycle:d?d.cycle+1:1};saveDecks();
- }
- return d;
+  d=decks[key]={items,pos:0,cycle:d?d.cycle+1:1,miss:false};validatedDecks.add(d);saveDecks();
+ }return d;
 }
-function calc(m,x,y){return m==='add'?x+y:m==='sub'?x-y:m==='div'?x/y:x*y}
+function isRemainder(m,rank=activeRank){return m==='div'&&rank===5}
+function calc(m,x,y,rank=activeRank){return isRemainder(m,rank)?Math.floor(x/y)+' 餘 '+(x%y):m==='add'?x+y:m==='sub'?x-y:m==='div'?x/y:x*y}
+function optionsFor(m,x,y,answer,rank=activeRank){
+ if(isRemainder(m,rank)){const q=Math.floor(x/y),choices=new Set();for(let dq=-2;dq<=2;dq++)for(let dr=0;dr<y;dr++){const n=q+dq;if(n>=0)choices.add(n+' 餘 '+dr)}choices.delete(answer);return shuffle([answer,...shuffle([...choices]).slice(0,2)])}
+ const max=m==='add'||m==='sub'?LIMITS[rank]:m==='div'?(rank===1?9:Math.floor(999/2)):m==='seq'||rank===1?81:9801;
+ const spread=answer<=20?4:answer<=100?8:Math.max(10,Math.round(answer*.07));const others=[];
+ for(let n=Math.max(0,answer-spread);n<=Math.min(max,answer+spread);n++)if(n!==answer)others.push(n);
+ for(let n=0;others.length<2;n++)if(n!==answer&&!others.includes(n))others.push(n);
+ return shuffle([answer,...shuffle(others).slice(0,2)]);
+}
 function englishQuestion(){return a+' '+EN_OP[quizMode]+' '+b}
 function hearQuestion(){if(!locked&&!flightBusy)speak([[englishQuestion()+'?','en-US']])}
 
@@ -421,23 +473,21 @@ el("planetName").textContent=p[0]+" "+p[1];
 function question(auto=false){
  stopSpeech();wrong=false;locked=false;flightBusy=false;
  el('next').hidden=true;el('hearQuestion').disabled=false;
- activeDeckKey=deckKey(quizMode);activeDeck=deckFor(quizMode);
+ if(quizMode!=='seq')prepareTraining(quizMode);renderDifficulty();
+ activeDeckKey=deckKey(quizMode);activeDeck=deckFor(quizMode);wrong=!!activeDeck.miss;
  [a,b]=activeDeck.items[activeDeck.pos];result=calc(quizMode,a,b);
  roundGoal=quizMode==='seq'?9:5;
  const isTableTest=quizMode==='seq';
  el('mission').classList.toggle('table-test',isTableTest);
- if(isTableTest)step=activeDeck.pos;else showPlanet();
- el('level').textContent=isTableTest?reciteN+' 的乘法｜隨機測驗':MODE_NAMES[quizMode]+'｜第 '+level+' 關｜第 '+(step+1)+' / '+roundGoal+' 題';
- el('cycle').textContent='第 '+activeDeck.cycle+' 輪・第 '+(activeDeck.pos+1)+' / '+activeDeck.items.length+' 題';
+ if(isTableTest)step=activeDeck.pos;else{step=activeProgress.done%5;showPlanet()}
+ el('level').textContent=isTableTest?reciteN+' 的乘法｜隨機測驗':MODE_NAMES[quizMode]+'｜Lv.'+activeRank+'｜第 '+activeProgress.round+' 輪';
+ el('cycle').textContent=isTableTest?'第 '+activeDeck.cycle+' 輪・第 '+(activeDeck.pos+1)+' / 9 題':'第 '+(activeProgress.done+1)+' / '+ROUND_SIZE+' 題';
  el('stars').textContent='⭐'.repeat(step)+'☆'.repeat(roundGoal-step);
  el('question').textContent=a+' '+SIGNS[quizMode]+' '+b+' = ?';
- el('message').textContent='選出正確答案！';
- let max=(quizMode==='mul'||quizMode==='seq')?81:quizMode==='div'?9:20;
- const pool=[];for(let n=0;n<=max;n++)if(n!==result)pool.push(n);
- const close=pool.filter(n=>Math.abs(n-result)<=8),others=shuffle(close.length>=2?close:pool).slice(0,2);
- const arr=shuffle([result,...others]);
+ el('message').textContent=isRemainder(quizMode)?'選出正確的商與餘數！':'選出正確答案！';
+ const arr=optionsFor(quizMode,a,b,result);
  el('answers').innerHTML='';
- arr.forEach(n=>{const btn=document.createElement('button');btn.className='answer';btn.textContent=n;btn.onclick=()=>answer(n,btn);el('answers').appendChild(btn)});
+ arr.forEach(n=>{const btn=document.createElement('button');btn.className='answer'+(isRemainder(quizMode)?' remainder':'');btn.textContent=n;btn.onclick=()=>answer(n,btn);el('answers').appendChild(btn)});
  started=Date.now();if(auto)hearQuestion();
 }
 function answer(n,btn){
@@ -446,12 +496,13 @@ function answer(n,btn){
  const statMode=quizMode==='seq'?'mul':quizMode;
  const ms=modeStats[statMode]||(modeStats[statMode]={total:0,correct:0});
  if(n!==result){
-  if(!wrong){total++;ms.total++;mistakes[key]=(mistakes[key]||0)+1;wrong=true;save()}
+  if(!wrong){total++;ms.total++;mistakes[key]=(mistakes[key]||0)+1;wrong=true;activeDeck.miss=true;save();saveDecks()}
   btn.disabled=true;tone(392);tone(440,.12,.17);feedback(false);return;
  }
  locked=true;el('hearQuestion').disabled=true;
  if(!wrong){total++;correct++;ms.total++;ms.correct++;times.push((Date.now()-started)/1000)}
- save();activeDeck.pos++;saveDecks();step++;
+ save();activeDeck.pos++;activeDeck.miss=false;saveDecks();step++;
+ if(quizMode!=='seq'){activeProgress.done++;if(!wrong)activeProgress.first++;saveTraining()}
  tone(660);tone(880,.13);tone(1046,.26);
  btn.style.background='#70efa3';
  for(const x of el('answers').children)x.disabled=true;
@@ -461,6 +512,7 @@ function answer(n,btn){
  sequenceDone=quizMode==='seq'&&step===9;
  el('next').textContent=sequenceDone?'完成測驗，返回背九九 ✓':step===roundGoal?'🚀 飛往下一站':'下一題 ➜';
  if(sequenceDone){el('cycle').textContent='9 / 9 題已完成';el('message').textContent+='｜9 題全部完成！';}
+ if(quizMode!=='seq'&&activeProgress.done===ROUND_SIZE){el('cycle').textContent='20 / 20 題完成';const rate=Math.round(activeProgress.first*100/ROUND_SIZE);const advance=activeTraining.kind==='auto'&&activeProgress.first>=MASTERY&&activeRank<5;el('message').textContent='本輪首次答對 '+rate+'%｜'+(advance?'下一輪升至 Lv.'+(activeRank+1)+'！':activeTraining.kind==='fixed'?'繼續固定難度':activeRank===5?'最高難度，繼續挑戰！':'再練一輪，加油！');}
  el('next').hidden=false;
 }
 function cancelFlight(){
@@ -514,7 +566,7 @@ function selectMode(m,auto=false){
  stopRecite();cancelFlight();mode=m;sequenceDone=false;
  for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',String(btn.dataset.mode===m));
  el('mission').hidden=m==='recite';el('recite').hidden=m!=='recite';
- if(m==='recite'){renderRecite();return}
+ if(m==='recite'){el('difficultyBar').hidden=true;renderRecite();return}
  quizMode=m;step=0;level=1;question(auto);
 }
 for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>selectMode(btn.dataset.mode,true);
