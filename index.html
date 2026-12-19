@@ -3,10 +3,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3</title>
+<title>太空數學大冒險 V3.1</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -98,15 +98,140 @@ font-size:32px
 #seqStart{background:#70efa3}
 @media(max-width:420px){.sky{height:180px}#planet{width:110px;height:110px}#rocket{font-size:49px}.panel{padding:14px}h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}}
+/* V3.1 — fit playable screens to the available viewport, not the page height. */
+:root{--g:clamp(6px,1.25vmin,12px);--pad:clamp(8px,1.7vmin,16px)}
+html{min-height:100%;background:#080b24}
+body{min-height:100%;margin:0}
+main{
+ width:100%;max-width:1020px;margin:0 auto;
+ height:100vh;height:100dvh;min-height:0;
+ padding:var(--pad);
+ padding-top:max(var(--pad),env(safe-area-inset-top));
+ padding-bottom:max(var(--pad),env(safe-area-inset-bottom));
+ padding-left:max(var(--pad),env(safe-area-inset-left));
+ padding-right:max(var(--pad),env(safe-area-inset-right));
+ display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:var(--g)
+}
+header{align-items:center;justify-content:space-between;gap:6px;min-width:0}
+header h1{flex:1;text-align:left;font-size:clamp(19px,4.4vw,28px);line-height:1.2;margin:0}
+header .tool{font-size:20px;width:44px;height:44px;flex:0 0 44px;padding:0;display:grid;place-items:center}
+.modeBar{gap:5px;margin:0}
+.modeBar button{min-height:44px;padding:6px 2px;line-height:1.2;font-size:clamp(12px,3.5vw,17px)}
+#mission{min-height:0;min-width:0;display:grid;grid-template-rows:minmax(50px,1fr) auto minmax(265px,2.35fr);gap:var(--g)}
+.sky{height:auto;min-height:0;container-type:size;background:radial-gradient(circle at 50% 55%,#34447899,transparent 75%);border:1px solid #ffffff12}
+#planet{width:100px;height:auto;aspect-ratio:1;top:11%;box-shadow:inset -15px -10px 20px #0007,0 0 30px #ffffff33}
+@supports(width:1cqw){#planet{width:min(43cqw,64cqh,250px)}}
+#planet.saturn:after{border-width:clamp(5px,1.8vmin,12px)}
+#rocket{font-size:clamp(28px,9vmin,82px);left:10%;bottom:3%}
+#planetName{font-size:clamp(16px,3.8vw,24px);line-height:1.2;margin:0}
+#mission .panel{
+ min-width:0;min-height:0;margin:0;padding:var(--g);
+ display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:"level cycle" "stars hear" "question question" "answers answers" "message message" "next next";
+ grid-template-rows:auto auto minmax(45px,1fr) minmax(48px,1fr) minmax(36px,auto) minmax(44px,auto);
+ gap:var(--g);align-items:center;
+}
+#level{grid-area:level;margin:0;line-height:1.25;font-size:clamp(12px,3.3vw,17px);text-align:left}
+#cycle{grid-area:cycle;margin:0;line-height:1.25;font-size:clamp(11px,3vw,15px);text-align:right}
+#stars{grid-area:stars;letter-spacing:0;font-size:clamp(13px,4.2vw,27px);text-align:left;white-space:nowrap;line-height:1.2}
+#question{grid-area:question;margin:0;font-size:clamp(34px,10vw,72px);line-height:1.12;white-space:nowrap;align-self:center}
+#hearQuestion{grid-area:hear;margin:0;min-height:40px;font-size:clamp(12px,3.1vw,16px);padding:5px 10px;white-space:nowrap}
+#answers{grid-area:answers;gap:var(--g);height:100%;align-items:stretch;min-height:0}
+.answer{min-width:0;min-height:48px;padding:6px 2px;font-size:clamp(26px,7.5vw,45px);border-radius:16px}
+#message{grid-area:message;margin:0;min-height:0;line-height:1.24;font-size:clamp(15px,3.8vw,22px);overflow-wrap:anywhere}
+#next{grid-area:next;justify-self:stretch;width:100%;margin:0;min-height:44px;padding:7px 10px;font-size:clamp(15px,4vw,20px);background:#70efa3}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#recite{
+ min-width:0;min-height:0;margin:0;padding:var(--g);
+ display:grid;grid-template-columns:1fr;
+ grid-template-areas:"title" "pick" "spoken" "controls" "rows" "actions";
+ grid-template-rows:auto auto auto auto minmax(120px,1fr) auto;
+ gap:var(--g);align-items:center
+}
+#recite h2{grid-area:title;margin:0;font-size:clamp(17px,4.2vw,25px);line-height:1.2}
+#tableSelect{grid-area:pick;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:0}
+#tableSelect button{min-height:40px;padding:5px 0;font-size:clamp(16px,4.5vw,23px)}
+.reciteSpoken{grid-area:spoken;min-width:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:14px;row-gap:3px}
+#reciteEquation{margin:0;font-size:clamp(26px,7.7vw,52px);line-height:1.15;white-space:nowrap}
+#recitePhrase{margin:0;font-size:clamp(19px,5.5vw,30px);line-height:1.2}
+.reciteControls{grid-area:controls;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+.reciteControls .small{font-size:clamp(11px,3.3vw,16px);min-height:44px;padding:5px 2px;line-height:1.18;white-space:normal}
+#reciteRows{grid-area:rows;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(39px,1fr));gap:5px;margin:0;height:100%;min-height:0}
+.reciteRow{padding:3px 2px;line-height:1.15;font-size:clamp(13px,4vw,20px);min-height:39px}
+.reciteRow span{font-size:clamp(11px,3vw,15px);margin-top:2px}
+.reciteActions{grid-area:actions;display:grid;grid-template-columns:1.4fr 1fr;gap:5px}
+.reciteActions .small{margin:0;min-height:44px;padding:6px 5px;line-height:1.2;font-size:clamp(12px,3.5vw,17px)}
+#arrival{overflow:auto;align-items:center;padding:var(--pad);padding-top:max(var(--pad),env(safe-area-inset-top));padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
+.arrivalBox{margin:auto;padding:clamp(12px,3vmin,24px);max-height:none}
+#arrivalIcon{font-size:clamp(52px,14vmin,110px);line-height:1.15}
+.arrivalBox h2{margin:6px 0;line-height:1.15;font-size:clamp(19px,5vmin,28px)}
+#arrivalName{font-size:clamp(23px,6vmin,32px)}
+#arrivalFact{margin:8px 0;font-size:clamp(15px,4vmin,19px)}
+.arrivalBox p{margin:8px 0}
+.arrivalBox .small{padding:9px 14px;min-height:44px;font-size:16px}
+#parent{padding:var(--pad);padding-top:max(var(--pad),env(safe-area-inset-top));padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
+@media(max-height:650px) and (orientation:portrait){
+ :root{--g:5px;--pad:8px}
+ #mission{grid-template-rows:minmax(48px,1fr) auto minmax(250px,2.8fr)}
+ #mission .panel{grid-template-rows:auto auto minmax(40px,1fr) minmax(48px,1fr) minmax(34px,auto) 44px}
+ #recite{grid-template-rows:auto auto auto auto minmax(120px,1fr) auto}
+ #reciteEquation{font-size:clamp(26px,7vw,42px)}
+ #recitePhrase{font-size:clamp(19px,5vw,25px)}
+}
+@media(orientation:landscape) and (min-width:480px){
+ main{max-width:1300px}
+ .modeBar button{font-size:clamp(13px,2.5vmin,19px)}
+ header h1{font-size:clamp(19px,4.2vmin,30px)}
+ #mission{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
+ #mission .sky{grid-column:1;grid-row:1}
+ #planetName{grid-column:1;grid-row:2;align-self:center}
+ #mission .panel{grid-column:2;grid-row:1/3;grid-template-columns:minmax(0,1fr) minmax(112px,.55fr);grid-template-areas:"level cycle" "stars hear" "question question" "answers answers" "message next";grid-template-rows:auto auto minmax(36px,1fr) minmax(48px,1fr) minmax(44px,auto)}
+ #level,#cycle{font-size:clamp(12px,2.8vmin,17px)}
+ #stars{font-size:clamp(14px,4vmin,28px)}
+ #question{font-size:clamp(32px,10vmin,76px)}
+ #message{font-size:clamp(13px,3.5vmin,22px);text-align:left}
+ #next{font-size:clamp(13px,3.4vmin,19px)}
+ #recite{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title" "pick pick" "spoken rows" "controls rows" "actions actions";grid-template-rows:auto auto minmax(0,1fr) auto auto;align-items:center}
+ #recite h2{font-size:clamp(17px,3.8vmin,25px)}
+ #tableSelect button{font-size:clamp(15px,4.3vmin,23px);min-height:36px}
+ .reciteSpoken{flex-direction:column;gap:4px}
+ #reciteEquation{font-size:clamp(26px,8vmin,52px)}
+ #recitePhrase{font-size:clamp(17px,5vmin,30px)}
+ .reciteControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reciteControls .small{font-size:clamp(12px,3vmin,16px);min-height:36px}
+ #reciteRows{grid-template-rows:repeat(3,minmax(35px,1fr))}
+ .reciteRow{font-size:clamp(12px,3.5vmin,19px);min-height:35px}
+ .reciteRow span{font-size:clamp(10px,2.5vmin,14px)}
+ .reciteActions .small{font-size:clamp(13px,3.3vmin,17px);min-height:40px}
+}
+@media(orientation:landscape) and (max-height:440px){
+ :root{--g:4px;--pad:6px}
+ header .tool{width:36px;height:36px;flex-basis:36px;font-size:18px}
+ .modeBar button{min-height:34px;font-size:12px}
+ #mission .panel{grid-template-rows:auto auto minmax(32px,1fr) minmax(40px,1fr) minmax(44px,auto)}
+ #hearQuestion{min-height:32px;font-size:12px;padding:5px}
+ #answers .answer{min-height:40px;padding:4px;font-size:27px}
+ #next{min-height:44px;padding:5px}
+ #recite{grid-template-areas:"pick pick" "spoken rows" "controls rows" "actions actions";grid-template-rows:auto minmax(0,1fr) auto auto}
+ #recite h2{display:none}
+ #tableSelect button{min-height:32px;padding:3px 0}
+ .reciteControls .small{min-height:32px}
+ .reciteActions .small{min-height:36px}
+}
+/* On exceptionally short screens or accessibility zoom, keep controls reachable
+   rather than clipping them. Ordinary phone/tablet viewports fit without scrolling. */
+@media(orientation:portrait) and (max-height:460px){main{min-height:460px}}
+@media(orientation:landscape) and (max-height:300px){main{min-height:300px}}
+
 </style>
 </head>
 <body>
 <main>
 <header>
+<h1>🚀 太空數學大冒險</h1>
 <button class="tool" id="sound">🔊</button>
 <button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
 </header>
-<h1>🚀 太空數學大冒險</h1>
 <div class="modeBar" aria-label="選擇練習模式">
 <button data-mode="mul" aria-pressed="true">× 乘法</button>
 <button data-mode="add" aria-pressed="false">＋ 加法</button>
@@ -130,10 +255,9 @@ font-size:32px
 </div></div>
 <section class="panel" id="recite" hidden>
 <h2>📖 九九乘法跟我念</h2>
-<p>選一個數字，從一背到九。</p>
 <div id="tableSelect" class="tableSelect"></div>
-<div id="reciteEquation"></div>
-<div id="recitePhrase"></div>
+<div class="reciteSpoken"><div id="reciteEquation"></div>
+<div id="recitePhrase"></div></div>
 <div class="reciteControls">
 <button class="small" id="readOne">🔊 念這句</button>
 <button class="small" id="reciteNext">下一句 ➜</button>
@@ -141,8 +265,8 @@ font-size:32px
 <button class="small" id="stopRecite">停止朗讀</button>
 </div>
 <div id="reciteRows"></div>
-<button class="small" id="seqStart">開始／繼續順序測驗 🚀</button>
-<p><button class="small" id="seqRestart">從第一題重練</button></p>
+<div class="reciteActions"><button class="small" id="seqStart">開始／繼續順序測驗 🚀</button>
+<button class="small" id="seqRestart">從第一題重練</button></div>
 </section>
 </main>
 
@@ -328,7 +452,7 @@ function answer(n,btn){
  el('stars').textContent='⭐'.repeat(step)+'☆'.repeat(roundGoal-step);
  feedback(true);
  sequenceDone=quizMode==='seq'&&step===9;
- el('next').textContent=step===roundGoal?'🚀 飛往下一顆星球':'下一題 ➜';
+ el('next').textContent=step===roundGoal?'🚀 飛往下一站':'下一題 ➜';
  el('next').hidden=false;
 }
 function cancelFlight(){
@@ -383,7 +507,7 @@ function selectMode(m,auto=false){
  quizMode=m;step=0;level=1;question(auto);
 }
 for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>selectMode(btn.dataset.mode,true);
-for(let n=2;n<=9;n++){let b=document.createElement('button');b.dataset.n=n;b.textContent=n+' 的乘法';b.onclick=()=>{stopRecite();reciteN=n;reciteI=1;renderRecite()};el('tableSelect').append(b)}
+for(let n=2;n<=9;n++){let b=document.createElement('button');b.dataset.n=n;b.textContent=n;b.setAttribute('aria-label',n+' 的乘法');b.onclick=()=>{stopRecite();reciteN=n;reciteI=1;renderRecite()};el('tableSelect').append(b)}
 el('readOne').onclick=()=>{stopRecite();readReciteOne()};
 el('reciteNext').onclick=()=>{stopRecite();reciteI=reciteI===9?1:reciteI+1;renderRecite();readReciteOne()};
 el('readAll').onclick=readReciteAll;el('stopRecite').onclick=stopRecite;
