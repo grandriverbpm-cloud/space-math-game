@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3.1</title>
+<title>太空數學大冒險 V3.2</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -223,6 +223,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(orientation:portrait) and (max-height:460px){main{min-height:460px}}
 @media(orientation:landscape) and (max-height:300px){main{min-height:300px}}
 
+/* V3.2: focused table test; other adventure modes retain the flight layout. */
+#mission.table-test{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#mission.table-test .sky,#mission.table-test #planetName{display:none}
+#mission.table-test .panel{grid-column:1;grid-row:1;padding:clamp(10px,2.5vmin,24px)}
+#mission.table-test #stars{font-size:clamp(16px,4.5vmin,29px)}
 </style>
 </head>
 <body>
@@ -265,8 +270,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <button class="small" id="stopRecite">停止朗讀</button>
 </div>
 <div id="reciteRows"></div>
-<div class="reciteActions"><button class="small" id="seqStart">開始／繼續順序測驗 🚀</button>
-<button class="small" id="seqRestart">從第一題重練</button></div>
+<div class="reciteActions"><button class="small" id="seqStart">開始／繼續隨機測驗</button>
+<button class="small" id="seqRestart">重新隨機測驗</button></div>
 </section>
 </main>
 
@@ -305,7 +310,7 @@ let a,b,result,wrong=false,locked=false;
 let started=0,times=[],mistakes={},modeStats={};
 let muted=false,arrived=0,audio,hold,mode='mul',quizMode='mul',reciteN=2,reciteI=1,flightTimer=null,arrivalTimer=null,sequenceDone=false;
 let activeDeck=null,activeDeckKey='',roundGoal=5,flightBusy=false,speechId=0;
-const DECK_KEY='spaceMathV3Decks',MODE_NAMES={mul:'乘法',add:'加法',sub:'減法',div:'除法',seq:'順序測驗'},SIGNS={mul:'×',add:'＋',sub:'−',div:'÷',seq:'×'},EN_OP={mul:'times',add:'plus',sub:'minus',div:'divided by',seq:'times'};
+const DECK_KEY='spaceMathV3Decks',MODE_NAMES={mul:'乘法',add:'加法',sub:'減法',div:'除法',seq:'隨機測驗'},SIGNS={mul:'×',add:'＋',sub:'−',div:'÷',seq:'×'},EN_OP={mul:'times',add:'plus',sub:'minus',div:'divided by',seq:'times'};
 let decks={};
 try{
  const s=JSON.parse(localStorage.getItem('mathStats'));
@@ -389,14 +394,15 @@ function makePool(m,n=reciteN){
  else if(m==='sub'){for(let x=0;x<=20;x++)for(let y=0;y<=Math.min(10,x);y++)p.push([x,y]);}
  return p;
 }
-function deckKey(m){return m==='seq'?'seq'+reciteN:m}
+function deckKey(m){return m==='seq'?'seqRandom'+reciteN:m}
 function deckFor(m){
  const key=deckKey(m),pool=makePool(m),valid=new Set(pool.map(p=>p.join(',')));
  let d=decks[key];
  if(!d||!Array.isArray(d.items)||d.items.length!==pool.length||new Set(d.items.map(p=>Array.isArray(p)?p.join(','):'')).size!==pool.length||!d.items.every(p=>Array.isArray(p)&&valid.has(p.join(',')))||!Number.isInteger(d.pos)||d.pos<0||d.pos>pool.length||!Number.isInteger(d.cycle)||d.cycle<1)d=null;
  if(!d||d.pos===pool.length){
-  const previous=d?.items.at(-1)?.join(','),items=m==='seq'?pool:shuffle(pool);
-  if(m!=='seq'&&items[0].join(',')===previous)[items[0],items[1]]=[items[1],items[0]];
+  const previous=d?.items.at(-1)?.join(','),items=shuffle(pool);
+  if(items[0].join(',')===previous)[items[0],items[1]]=[items[1],items[0]];
+  if(m==='seq'&&(items.every((p,i)=>p[1]===i+1)||items.every((p,i)=>p[1]===9-i)))[items[1],items[4]]=[items[4],items[1]];
   d=decks[key]={items,pos:0,cycle:d?d.cycle+1:1};saveDecks();
  }
  return d;
@@ -418,9 +424,10 @@ function question(auto=false){
  activeDeckKey=deckKey(quizMode);activeDeck=deckFor(quizMode);
  [a,b]=activeDeck.items[activeDeck.pos];result=calc(quizMode,a,b);
  roundGoal=quizMode==='seq'?9:5;
- if(quizMode==='seq')step=activeDeck.pos;
- showPlanet();
- el('level').textContent=MODE_NAMES[quizMode]+'｜第 '+level+' 關｜第 '+(step+1)+' / '+roundGoal+' 題';
+ const isTableTest=quizMode==='seq';
+ el('mission').classList.toggle('table-test',isTableTest);
+ if(isTableTest)step=activeDeck.pos;else showPlanet();
+ el('level').textContent=isTableTest?reciteN+' 的乘法｜隨機測驗':MODE_NAMES[quizMode]+'｜第 '+level+' 關｜第 '+(step+1)+' / '+roundGoal+' 題';
  el('cycle').textContent='第 '+activeDeck.cycle+' 輪・第 '+(activeDeck.pos+1)+' / '+activeDeck.items.length+' 題';
  el('stars').textContent='⭐'.repeat(step)+'☆'.repeat(roundGoal-step);
  el('question').textContent=a+' '+SIGNS[quizMode]+' '+b+' = ?';
@@ -448,11 +455,12 @@ function answer(n,btn){
  tone(660);tone(880,.13);tone(1046,.26);
  btn.style.background='#70efa3';
  for(const x of el('answers').children)x.disabled=true;
- el('rocket').className='';void el('rocket').offsetWidth;el('rocket').className='bounce';
+ if(quizMode!=='seq'){el('rocket').className='';void el('rocket').offsetWidth;el('rocket').className='bounce';}
  el('stars').textContent='⭐'.repeat(step)+'☆'.repeat(roundGoal-step);
  feedback(true);
  sequenceDone=quizMode==='seq'&&step===9;
- el('next').textContent=step===roundGoal?'🚀 飛往下一站':'下一題 ➜';
+ el('next').textContent=sequenceDone?'完成測驗，返回背九九 ✓':step===roundGoal?'🚀 飛往下一站':'下一題 ➜';
+ if(sequenceDone){el('cycle').textContent='9 / 9 題已完成';el('message').textContent+='｜9 題全部完成！';}
  el('next').hidden=false;
 }
 function cancelFlight(){
@@ -470,7 +478,10 @@ function launch(){
   tone(523);tone(659,.15);tone(784,.3);tone(1046,.45,.4);arrivalTimer=setTimeout(speakPlanet,900);
  },2000);
 }
-el('next').onclick=()=>{if(!locked||flightBusy)return;if(step===roundGoal)launch();else question(true)};
+el('next').onclick=()=>{if(!locked||flightBusy)return;
+ if(quizMode==='seq'&&step===roundGoal){selectMode('recite');return}
+ if(step===roundGoal)launch();else question(true)
+};
 el('continue').onclick=()=>{
  stopSpeech();cancelFlight();level++;step=0;
  if(sequenceDone){sequenceDone=false;selectMode('recite');return}
@@ -511,7 +522,7 @@ for(let n=2;n<=9;n++){let b=document.createElement('button');b.dataset.n=n;b.tex
 el('readOne').onclick=()=>{stopRecite();readReciteOne()};
 el('reciteNext').onclick=()=>{stopRecite();reciteI=reciteI===9?1:reciteI+1;renderRecite();readReciteOne()};
 el('readAll').onclick=readReciteAll;el('stopRecite').onclick=stopRecite;
-el('seqRestart').onclick=()=>{delete decks['seq'+reciteN];saveDecks();el('seqStart').onclick()};
+el('seqRestart').onclick=()=>{delete decks[deckKey('seq')];saveDecks();el('seqStart').onclick()};
 el('seqStart').onclick=()=>{
  stopRecite();cancelFlight();quizMode='seq';step=0;level=1;sequenceDone=false;
  el('mission').hidden=false;el('recite').hidden=true;question(true);
