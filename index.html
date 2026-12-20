@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3.3</title>
+<title>太空數學大冒險 V3.4</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -239,13 +239,102 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(orientation:landscape){#mission #question{font-size:clamp(28px,9vmin,76px)}#mission .answer.remainder{font-size:clamp(17px,4.8vmin,34px)}}
 @media(orientation:portrait) and (max-height:650px){#mission:not(.table-test){grid-template-rows:minmax(30px,.7fr) auto minmax(242px,3fr)}#difficultyBar select{min-height:30px}}
 @media(orientation:landscape) and (max-height:440px){#difficultyBar select{min-height:29px;padding:3px}#difficultyBar label{font-size:11px}#mission .panel{grid-template-rows:auto auto minmax(29px,1fr) minmax(38px,1fr) minmax(39px,auto)}}
+/* V3.4: exploration and original animated spacecraft, all offline-ready */
+:root{--space-ink:#101b36;--space-cyan:#8df3fc;--space-gold:#ffe078}
+header .tool{position:relative}
+#atlasBtn,#reviewBtn{font-size:19px}
+header h1{font-size:clamp(15px,3.7vw,28px)}
+.sky{background:radial-gradient(ellipse at 15% 110%,#354c87 0%,transparent 65%),radial-gradient(ellipse at 85% 10%,#48347777,transparent 65%),#080d27}
+#planet{top:7%;left:62%}
+#rocket{left:12%;bottom:8%;font-size:clamp(32px,10vmin,80px);width:1em;height:1.45em}
+.ship{display:block;position:relative;width:1em;height:1.45em;filter:drop-shadow(0 4px 8px #0008);transform:rotate(15deg)}
+.ship i{position:absolute;display:block}
+.ship .hull{left:26%;top:3%;width:48%;height:74%;background:linear-gradient(90deg,#9bb9d7,#f7fcff 45%,#c6d8ed 65%,#6381a9);border-radius:48% 48% 22% 22%;z-index:2}
+.ship .window{left:37%;top:23%;width:26%;height:21%;border:2px solid #edf8ff;border-radius:50%;background:radial-gradient(circle at 30% 22%,#c9ffff,#36c5ed 45%,#154375);z-index:3}
+.ship .wing{left:3%;top:44%;width:94%;height:40%;background:#ed524b;clip-path:polygon(40% 0,60% 0,100% 100%,64% 84%,36% 84%,0 100%);z-index:1}
+.ship .engine{left:32%;top:70%;width:36%;height:17%;background:linear-gradient(90deg,#6c7b9c,#e2eeff,#455979);border-radius:0 0 25% 25%;z-index:4}
+.ship .flame{left:39%;top:83%;width:22%;height:25%;background:linear-gradient(#fff9b4,#ffae38,#ff5b38,transparent);clip-path:polygon(0 0,100% 0,50% 100%);animation:thrust .22s ease-in-out infinite alternate;transform-origin:top}
+.ship .pod{display:none}
+.ship.s2 .hull{left:23%;width:54%;background:linear-gradient(90deg,#359ab6,#c6f9ff 48%,#2e8ba9);border-radius:50% 50% 15% 15%}
+.ship.s2 .wing{background:#52e3cc;clip-path:polygon(35% 0,65% 0,97% 50%,100% 100%,72% 73%,28% 73%,0 100%,3% 50%)}
+.ship.s2 .pod,.ship.s3 .pod,.ship.s4 .pod,.ship.s5 .pod{display:block;top:46%;height:34%;width:16%;border-radius:50% 50% 15% 15%;background:linear-gradient(90deg,#234e7d,#b8ecff,#3779a2);z-index:2}
+.ship .p1{left:9%}.ship .p2{right:9%}
+.ship.s3 .hull{left:19%;width:62%;background:linear-gradient(90deg,#5745ba,#f3e7ff 48%,#6a50c9);clip-path:polygon(50% 0,90% 25%,100% 89%,78% 100%,22% 100%,0 89%,10% 25%);border-radius:0}
+.ship.s3 .wing{top:28%;height:57%;background:#ac91ff;clip-path:polygon(50% 0,100% 82%,91% 100%,50% 71%,9% 100%,0 82%)}
+.ship.s3 .window{background:#9c6aff;border-radius:50% 50% 20% 20%}
+.ship.s4 .hull{left:17%;width:66%;background:linear-gradient(90deg,#ad5b15,#fff7a5 46%,#e29c31);clip-path:polygon(50% 0,94% 30%,100% 82%,72% 100%,28% 100%,0 82%,6% 30%);border-radius:0}
+.ship.s4 .wing{top:15%;height:69%;background:#e97937;clip-path:polygon(0 10%,40% 45%,60% 45%,100% 10%,88% 100%,50% 77%,12% 100%)}
+.ship.s4 .pod{background:#ffc75f;height:49%;top:34%}
+.ship.s5 .hull{left:12%;width:76%;background:linear-gradient(90deg,#19465e,#bffaff 48%,#2fa1bf);clip-path:polygon(50% 0,75% 15%,78% 39%,100% 62%,85% 95%,50% 86%,15% 95%,0 62%,22% 39%,25% 15%);border-radius:0}
+.ship.s5 .wing{top:5%;height:86%;background:linear-gradient(90deg,#c497ff,#56f5ff,#c497ff);clip-path:polygon(0 5%,40% 45%,60% 45%,100% 5%,91% 68%,100% 100%,50% 80%,0 100%,9% 68%)}
+.ship.s5 .pod{background:linear-gradient(#f3caff,#417fb8);top:31%;height:48%}
+.ship.s5 .flame,.ship.s4 .flame{background:linear-gradient(#fff,#63f7ff,#a16aff,transparent)}
+@keyframes thrust{to{transform:scaleY(.65)}}
+#shipCaption{position:absolute;bottom:3px;right:8px;color:#c9edff;font-size:clamp(10px,2.4vw,14px);z-index:2}
+#planet{box-shadow:inset -18px -12px 23px #03071d9c,0 0 30px #9cc8ff38}
+.spaceModal{position:fixed;inset:0;z-index:30;background:#080e24f5;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.spaceSheet{width:min(720px,100%);max-height:100%;overflow:auto;background:linear-gradient(160deg,#263a70,#111e42);border:1px solid #6884bc66;border-radius:22px;padding:clamp(12px,3vw,24px);text-align:left}
+.spaceSheet h2{margin:0;font-size:clamp(19px,4.5vw,29px)}
+.spaceSheet p{line-height:1.5}
+.sheetHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sheetHead button,.spaceSheet button{min-height:44px}
+.spaceSheet .small{padding:9px 14px;font-size:16px}
+.atlasMap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#0a1538;border-radius:18px;padding:10px}
+.mapCell{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#d6e5ff;background:#ffffff09;border:1px solid #ffffff1c;border-radius:12px;padding:8px 2px;min-height:85px;font-size:12px}
+.mapCell.current{border:2px solid #7cf7e2;background:#184b60}.mapCell.next{border:2px dashed #ffe078}.mapCell.locked .orb{filter:saturate(.48);opacity:.65}
+.orb{display:block;position:relative;flex:none;width:var(--orb,44px);height:var(--orb,44px);border-radius:50%;box-shadow:inset -7px -5px 9px #0007,0 0 12px #b5dcff33}
+.orb.ring:after{content:'';position:absolute;border:3px solid #d5ba8e;border-radius:50%;width:150%;height:28%;left:-29%;top:34%;transform:rotate(-25deg)}
+.orb.sun{background:radial-gradient(circle,#fff7bc,#ffcf46 45%,#f46f18);box-shadow:0 0 20px #ffb847}
+.mapCell small{font-size:10px;line-height:1.2;min-height:12px}
+.sunLine{display:flex;align-items:center;gap:12px;color:#ffe078;padding:8px 4px 14px}
+.atlasDetails{margin-top:12px;padding:12px;border-radius:14px;background:#ffffff0b}
+.atlasDetails h3{margin:0;color:#ffe078}
+.atlasDetails p{margin:6px 0;line-height:1.5}
+#shipCollection{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center;margin:10px 0}
+.shipBadge{display:flex;flex-direction:column;align-items:center;gap:5px;background:#0e1b3c;padding:8px 2px;border-radius:12px;font-size:11px;color:#dfeaff}
+.shipBadge .ship{font-size:clamp(24px,7vw,42px)}
+.shipBadge.locked{opacity:.45}.shipBadge.current{outline:2px solid #ffe078}
+#flight{z-index:25;overflow:hidden;background:radial-gradient(ellipse at 20% 70%,#233b83 0%,transparent 50%),radial-gradient(ellipse at 80% 25%,#3f296c 0%,transparent 50%),#05091e;padding:0}
+.flightScene{position:absolute;inset:0;overflow:hidden}
+.flightScene .dot{animation:warp 1.6s linear infinite}
+@keyframes warp{from{transform:translate(12vw,-4vh);opacity:.2}to{transform:translate(-20vw,10vh);opacity:1}}
+.flightPlanet{position:absolute;--orb:clamp(64px,21vmin,170px);transition:transform 1s}
+#originOrb{left:7%;bottom:19%}
+#targetOrb{right:8%;top:19%;transform:scale(.65)}
+#flight.active #originOrb{animation:depart 6s linear both}
+#flight.active #targetOrb{animation:approach 6s linear both}
+@keyframes depart{to{transform:translate(-25vw,15vh) scale(.2);opacity:.2}}
+@keyframes approach{0%{transform:translate(20vw,-10vh) scale(.25);opacity:.45}100%{transform:scale(1.4);opacity:1}}
+#flightShip{position:absolute;left:17%;bottom:22%;font-size:clamp(48px,14vmin,96px);z-index:2}
+#flight.active #flightShip{animation:journey 6s ease-in-out both}
+@keyframes journey{0%{transform:translate(0,0) rotate(20deg) scale(.85)}20%{transform:translate(14vw,-15vh) rotate(28deg) scale(1.1)}65%{transform:translate(43vw,-32vh) rotate(55deg) scale(.95)}100%{transform:translate(61vw,-44vh) rotate(75deg) scale(.5)}}
+.flightHud{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,5vw,36px);pointer-events:none;text-align:center}
+.flightHud h2{font-size:clamp(20px,5vw,36px);margin:0;text-shadow:0 2px 8px #080b24}
+.flightHud p{font-size:clamp(14px,4vw,20px);margin:7px 0;color:#b6dcff}
+.flightHud button{pointer-events:auto;min-height:44px;align-self:center}
+.flightLine{height:8px;border-radius:20px;background:#ffffff25;overflow:hidden;margin:12px auto;width:min(85%,460px)}
+.flightLine span{height:100%;display:block;background:linear-gradient(90deg,#4ed6ed,#ffe078);width:0}
+#flight.active .flightLine span{animation:travelProgress 6s linear forwards}@keyframes travelProgress{to{width:100%}}
+#arrivalIcon .orb{--orb:clamp(64px,21vmin,145px);margin:auto}
+#arrivalFact{line-height:1.45}
+#arrivalFact strong{color:#ffe078}
+#reviewQuestion{font-size:clamp(30px,9vw,60px);text-align:center;font-weight:900;margin:18px 0}
+#reviewOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#reviewOptions button{font-size:clamp(18px,5vw,32px);padding:12px 4px;border-radius:12px;background:#ffe078;color:#17204b;min-width:0}
+#reviewOptions button:disabled{opacity:.55}
+#reviewFeedback{min-height:32px;text-align:center}
+#reviewNext{width:100%;background:#6fefad}
+@media(max-width:380px){header .tool{width:38px;height:38px;flex-basis:38px;font-size:16px}header{gap:4px}.mapCell{font-size:11px}}
+@media(orientation:landscape) and (max-height:440px){header .tool{width:36px;height:36px;flex-basis:36px}.spaceSheet{max-height:100%}.flightHud{padding:10px}.flightHud h2{font-size:22px}.flightHud p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#flight.active #flightShip,#flight.active #originOrb,#flight.active #targetOrb,#flight.active .flightLine span{animation-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1>🚀 太空數學大冒險</h1>
-<button class="tool" id="sound">🔊</button>
+<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.4</small></h1>
+<button class="tool" id="atlasBtn" aria-label="探索地圖與圖鑑" title="探索地圖與圖鑑">🪐</button><button class="tool" id="reviewBtn" aria-label="錯題複習" title="錯題複習">📝</button><button class="tool" id="sound">🔊</button>
 <button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
 </header>
 <div class="modeArea"><div class="modeBar" aria-label="選擇練習模式">
@@ -259,7 +348,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="mission"><div class="sky">
 <div class="starfield" id="starfield"></div>
 <div id="planet"></div>
-<div id="rocket">🚀</div>
+<div id="rocket"></div><div id="shipCaption"></div>
 </div>
 <div id="planetName"></div>
 <div class="panel">
@@ -302,6 +391,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <h2>🔒 家長模式</h2>
 <div class="panel" id="stats"></div>
 <p><button class="small" id="closeParent">返回遊戲</button></p>
+</div>
+
+<div id="flight" class="spaceModal" hidden role="dialog" aria-modal="true" aria-label="火箭飛行">
+  <div class="flightScene" id="flightScene"><div id="flightStars"></div><div id="originOrb" class="orb flightPlanet"></div><div id="targetOrb" class="orb flightPlanet"></div><div id="flightShip"></div></div>
+  <div class="flightHud"><div><h2 id="flightRoute"></h2><p id="flightPhase">準備起飛！</p><div class="flightLine"><span></span></div></div><button id="skipFlight" class="small">跳過動畫 · 直接抵達</button></div>
+</div>
+<div id="atlas" class="spaceModal" hidden role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
+  <div class="spaceSheet"><div class="sheetHead"><h2 id="atlasTitle">🪐 太陽系探索圖鑑</h2><button class="small" id="closeAtlas">返回</button></div>
+  <p id="atlasProgress"></p><div class="sunLine"><span class="orb sun" style="--orb:34px"></span><span>太陽 Sun｜恆星<br><small>以下依距離太陽由近到遠排列（大小與距離非實際比例）</small></span></div>
+  <div id="atlasMap" class="atlasMap"></div><div class="atlasDetails" id="atlasDetails"></div>
+  <h3>飛船收藏</h3><div id="shipCollection"></div><p style="font-size:13px;color:#c5dcff">在自動升級模式達到新難度即可解鎖飛船；固定難度不會提前解鎖。</p>
+  <p style="font-size:12px"><a style="color:#afd9ff" href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">天文知識參考：NASA Solar System</a></p></div>
+</div>
+<div id="review" class="spaceModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+ <div class="spaceSheet"><div class="sheetHead"><h2 id="reviewTitle">⭐ 錯題修復任務</h2><button id="closeReview" class="small">返回</button></div><p id="reviewCount"></p><p id="reviewQuestion"></p><div id="reviewOptions"></div><p id="reviewFeedback" aria-live="polite"></p><button class="small" id="reviewNext" hidden>下一題</button><p style="font-size:13px;color:#c5dcff">同一錯題連續首次答對兩次即可完成修復。此模式不影響原本關卡與升級進度。</p></div>
 </div>
 
 <script>
@@ -399,7 +503,7 @@ function speak(parts,done){
 }
 function speakPlanet(){
  const p=planets[arrived];
- speak([['恭喜你抵達'+p[0]+'！'+p[4],'zh-TW'],['Welcome to '+p[1]+'!','en-US']]);
+ speak([['恭喜你抵達'+p[0]+'！'+arrivalFactText,'zh-TW'],['Welcome to '+p[1]+'!','en-US']]);
 }
 function shuffle(list){
  const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
@@ -464,8 +568,8 @@ function englishQuestion(){return a+' '+EN_OP[quizMode]+' '+b}
 function hearQuestion(){if(!locked&&!flightBusy)speak([[englishQuestion()+'?','en-US']])}
 
 function showPlanet(){
-const p=planets[(level-1)%planets.length];
-el("planet").style.background=p[3];
+const i=exploreFor().current,p=planets[i];
+el("planet").style.background=SURFACE[i];updateShip();
 el("planet").className=p[0]==="土星"?"saturn":"";
 el("planetName").textContent=p[0]+" "+p[1];
 }
@@ -488,7 +592,7 @@ function question(auto=false){
  const arr=optionsFor(quizMode,a,b,result);
  el('answers').innerHTML='';
  arr.forEach(n=>{const btn=document.createElement('button');btn.className='answer'+(isRemainder(quizMode)?' remainder':'');btn.textContent=n;btn.onclick=()=>answer(n,btn);el('answers').appendChild(btn)});
- started=Date.now();if(auto)hearQuestion();
+ started=Date.now();if(auto)hearQuestion();resumePending();
 }
 function answer(n,btn){
  if(locked||btn.disabled||flightBusy)return;
@@ -496,13 +600,13 @@ function answer(n,btn){
  const statMode=quizMode==='seq'?'mul':quizMode;
  const ms=modeStats[statMode]||(modeStats[statMode]={total:0,correct:0});
  if(n!==result){
-  if(!wrong){total++;ms.total++;mistakes[key]=(mistakes[key]||0)+1;wrong=true;activeDeck.miss=true;save();saveDecks()}
+  if(!wrong){total++;ms.total++;mistakes[key]=(mistakes[key]||0)+1;wrong=true;activeDeck.miss=true;save();saveDecks();recordReview(quizMode,a,b,activeRank)}
   btn.disabled=true;tone(392);tone(440,.12,.17);feedback(false);return;
  }
  locked=true;el('hearQuestion').disabled=true;
  if(!wrong){total++;correct++;ms.total++;ms.correct++;times.push((Date.now()-started)/1000)}
  save();activeDeck.pos++;activeDeck.miss=false;saveDecks();step++;
- if(quizMode!=='seq'){activeProgress.done++;if(!wrong)activeProgress.first++;saveTraining()}
+ if(quizMode!=='seq'){activeProgress.done++;if(!wrong)activeProgress.first++;saveTraining();if(step===5){exploreFor().pending=true;saveExplore()}}
  tone(660);tone(880,.13);tone(1046,.26);
  btn.style.background='#70efa3';
  for(const x of el('answers').children)x.disabled=true;
@@ -516,20 +620,10 @@ function answer(n,btn){
  el('next').hidden=false;
 }
 function cancelFlight(){
- clearTimeout(flightTimer);clearTimeout(arrivalTimer);flightBusy=false;
+ hideFlight();clearTimeout(arrivalTimer);flightBusy=false;
  el('arrival').hidden=true;el('rocket').className='';
 }
-function launch(){
- stopSpeech();flightBusy=true;el('next').hidden=true;el('message').textContent='🚀 火箭發射！';
- el('rocket').className='fly';for(let i=0;i<10;i++)tone(130+i*45,i*.14,.2);
- flightTimer=setTimeout(()=>{
-  arrived=level%planets.length;const p=planets[arrived];
-  el('arrivalIcon').textContent=p[2];el('arrivalName').textContent=p[0]+' '+p[1];el('arrivalFact').textContent=p[4];
-  el('continue').textContent=sequenceDone?'返回背誦選單':'繼續探險 🚀';
-  el('arrival').hidden=false;
-  tone(523);tone(659,.15);tone(784,.3);tone(1046,.45,.4);arrivalTimer=setTimeout(speakPlanet,900);
- },2000);
-}
+function launch(){startFlight()}
 el('next').onclick=()=>{if(!locked||flightBusy)return;
  if(quizMode==='seq'&&step===roundGoal){selectMode('recite');return}
  if(step===roundGoal)launch();else question(true)
@@ -613,6 +707,62 @@ el("lock").oncontextmenu=e=>e.preventDefault();
 el("lock").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showStats()}};
 el("closeParent").onclick=()=>el("parent").hidden=true;
 
+// V3.4 exploration is isolated from the existing arithmetic decks and statistics.
+const EXP_KEY='spaceMathV34Exploration',REVIEW_KEY='spaceMathV34Review';
+const SHIPS=['曙光火箭','極光探索者','星雲飛船','太陽脈衝號','銀河旗艦'];
+const FACTS=[
+ ['類地行星','1 倍','一年約 365 天','地球是目前唯一已知有生命的行星。','地球表面大部分被海洋覆蓋。','地球只有一顆天然衛星：月球。'],
+ ['類地行星','0.53 倍','一年約 687 天','火星的紅色來自含鐵的岩石與塵土。','火星有巨大的奧林帕斯山，是太陽系最高的火山。','火星有兩顆小衛星。'],
+ ['氣體巨行星','11 倍','一年約 12 個地球年','木星是太陽系最大的行星。','木星的大紅斑是一場巨大的風暴。','木星主要由氫和氦組成，沒有可站立的固體表面。'],
+ ['氣體巨行星','9.1 倍','一年約 29 個地球年','土星的環主要由冰塊和岩石碎屑組成。','土星是太陽系第二大的行星。','土星沒有可站立的固體表面。'],
+ ['冰巨行星','4 倍','一年約 84 個地球年','天王星的自轉軸傾斜很大，像躺著轉動。','天王星的甲烷氣體使它呈現藍綠色。','天王星也有較暗的行星環。'],
+ ['冰巨行星','3.9 倍','一年約 165 個地球年','海王星是離太陽最遠的行星。','海王星有非常強烈的風。','海王星是一顆冰巨行星，沒有像地球一樣的固體表面。'],
+ ['類地行星','0.38 倍','一年約 88 天','水星是最靠近太陽、也是最小的行星。','水星表面上有許多撞擊坑，像月球一樣。','水星沒有天然衛星。'],
+ ['類地行星','0.95 倍','一年約 225 天','金星因濃厚大氣的溫室效應，是太陽系最熱的行星。','金星大小和地球很接近。','金星自轉方向與多數行星相反。']
+];
+const SURFACE=[
+ 'radial-gradient(ellipse at 33% 52%,#76c879 0 14%,transparent 15%),radial-gradient(ellipse at 60% 28%,#94db89 0 20%,transparent 21%),radial-gradient(ellipse at 64% 70%,#5fbc79 0 12%,transparent 13%),radial-gradient(circle at 30% 25%,#c5f6ff,#267cbe 52%,#102d78)',
+ 'radial-gradient(circle at 65% 72%,#9b3c25 0 12%,transparent 14%),radial-gradient(circle at 30% 32%,#fcd29a,#c66039 55%,#8a3326)',
+ 'radial-gradient(ellipse at 71% 67%,#a84931 0 9%,transparent 11%),repeating-linear-gradient(8deg,#bb8e68 0%,#f5daba 12%,#a96f54 22%,#e8cbb1 31%)',
+ 'repeating-linear-gradient(12deg,#d7b779 0%,#f3d9a0 15%,#b99b68 28%)',
+ 'radial-gradient(circle at 30% 25%,#dcffff,#80c9d2 60%,#3c8aa3)',
+ 'radial-gradient(circle at 67% 65%,#254196 0 14%,transparent 15%),radial-gradient(circle at 30% 25%,#a1c9ff,#416fcb 50%,#253c83)',
+ 'radial-gradient(circle at 35% 33%,#74736f 0 9%,transparent 10%),radial-gradient(circle at 68% 62%,#85817c 0 13%,transparent 14%),radial-gradient(circle at 28% 22%,#e3dcd2,#99948c 54%,#5a5654)',
+ 'repeating-linear-gradient(23deg,#e1b56c 0%,#f9e1a8 16%,#c99a52 32%)'
+];
+function safeRead(k,f){try{const obj=JSON.parse(localStorage.getItem(k));return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:f}catch(e){return f}}
+function safeWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let exploration=safeRead(EXP_KEY,{modes:{},visits:{0:1}});if(!exploration.modes||typeof exploration.modes!=='object')exploration.modes={};if(!exploration.visits||typeof exploration.visits!=='object')exploration.visits={0:1};
+let reviewQueue=safeRead(REVIEW_KEY,{items:{},imported:false});if(!reviewQueue.items||typeof reviewQueue.items!=='object')reviewQueue.items={};
+function exploreFor(m=quizMode){if(!['mul','add','sub','div'].includes(m))m='mul';let e=exploration.modes[m];if(!e||!Number.isInteger(e.current)||e.current<0||e.current>=8)e=exploration.modes[m]={current:0,pending:false,flights:0};return e}
+function saveExplore(){safeWrite(EXP_KEY,exploration)}
+function shipRank(){return Math.max(1,...['mul','add','sub','div'].map(m=>configFor(m).autoLevel))}
+function shipHTML(rank){return '<span class="ship s'+rank+'" aria-hidden="true"><i class="wing"></i><i class="pod p1"></i><i class="pod p2"></i><i class="hull"></i><i class="window"></i><i class="engine"></i><i class="flame"></i></span>'}
+function setOrb(node,i){node.style.background=SURFACE[i];node.classList.toggle('ring',i===3)}
+function updateShip(){const rank=shipRank();el('rocket').innerHTML=shipHTML(rank);el('shipCaption').textContent='Lv.'+rank+' '+SHIPS[rank-1]}
+function reviewId(m,x,y,rank){return [m,x,y,rank].join(':')}
+function recordReview(m,x,y,rank,count=1){if(m==='seq'){m='mul';rank=1}const id=reviewId(m,x,y,rank),old=reviewQueue.items[id];reviewQueue.items[id]={m,x,y,rank,errors:(old?.errors||0)+count,streak:0};safeWrite(REVIEW_KEY,reviewQueue);reviewBadge()}
+function reviewBadge(){const n=Object.keys(reviewQueue.items).length;el('reviewBtn').title='錯題複習（'+n+' 題）';el('reviewBtn').setAttribute('aria-label',el('reviewBtn').title)}
+if(!reviewQueue.imported){for(const [key,count] of Object.entries(mistakes)){const match=key.match(/^(\d+)(x|＋|−|÷)(\d+)$/);if(!match)continue;const x=Number(match[1]),y=Number(match[3]),m={x:'mul','＋':'add','−':'sub','÷':'div'}[match[2]];if(m==='div'&&y===0)continue;const rank=m==='div'?(x%y?5:x>=100?4:x/y>=10?2:1):m==='mul'?(x<10&&y<10?1:y<10?x<20?2:3:4):Math.max(1,LIMITS.findIndex(l=>l>=(m==='add'?x+y:x)));recordReview(m,x,y,rank,Number(count)||1)}reviewQueue.imported=true;safeWrite(REVIEW_KEY,reviewQueue)}
+reviewBadge();
+let reviewItem=null,reviewLocked=false,reviewMiss=false,reviewSeen=[];
+function closeOverlay(id){stopSpeech();el(id).hidden=true;const button=id==='atlas'?'atlasBtn':'reviewBtn';el(button).focus()}
+function atlasShow(i){const p=planets[i],f=FACTS[i],visited=!!exploration.visits[i];let d=el('atlasDetails');d.replaceChildren();let h=document.createElement('h3');h.textContent=p[0]+' '+p[1];d.append(h);let meta=document.createElement('p');meta.textContent=f[0]+'｜直徑約地球 '+f[1]+'｜'+f[2];d.append(meta);let info=document.createElement('p');info.textContent=visited?f.slice(3).join(' '):'尚未探索！抵達後解鎖完整知識。';d.append(info);if(visited){let b=document.createElement('button');b.className='small';b.textContent='🔊 聽星球介紹';b.onclick=()=>speak([[p[0]+'。'+f.slice(3).join(''),'zh-TW'],[p[1],'en-US']]);d.append(b)}}
+function openAtlas(){if(flightBusy||!el('arrival').hidden)return;stopRecite();const e=exploreFor();const next=(e.current+1)%8;el('atlasProgress').textContent='已探索 '+Object.keys(exploration.visits).filter(k=>Number(k)>=0&&Number(k)<8&&exploration.visits[k]).length+' / 8｜目前：'+planets[e.current][0]+' → 下一站：'+planets[next][0];let map=el('atlasMap');map.replaceChildren();for(const i of [6,7,0,1,2,3,4,5]){const p=planets[i],b=document.createElement('button'),o=document.createElement('span'),label=document.createElement('span'),tag=document.createElement('small');b.className='mapCell'+(i===e.current?' current':i===next?' next':'')+(exploration.visits[i]?'':' locked');o.className='orb';o.style.setProperty('--orb',[36,28,58,52,42,40,25,34][i]+'px');setOrb(o,i);label.textContent=p[0];tag.textContent=i===e.current?'目前位置':i===next?'下一站':exploration.visits[i]?'已探索':'未探索';b.append(o,label,tag);b.onclick=()=>atlasShow(i);map.append(b)}const unlocked=shipRank();el('shipCollection').innerHTML=SHIPS.map((s,i)=>'<div class="shipBadge '+(i+1===unlocked?'current':i+1>unlocked?'locked':'')+'">'+shipHTML(i+1)+'<span>Lv.'+(i+1)+'</span><span>'+s+'</span></div>').join('');atlasShow(e.current);el('atlas').hidden=false;el('closeAtlas').focus()}
+function reviewQuestion(){const all=Object.entries(reviewQueue.items).filter(([,v])=>v&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&['mul','add','sub','div'].includes(v.m));let candidates=all.filter(([id])=>!reviewSeen.includes(id));if(!candidates.length){reviewSeen=[];candidates=all}candidates.sort((a,b)=>(b[1].errors||0)-(a[1].errors||0));reviewItem=candidates[0]||null;reviewLocked=false;reviewMiss=false;el('reviewCount').textContent='待修復錯題：'+all.length+' 題';el('reviewOptions').replaceChildren();el('reviewNext').hidden=true;el('reviewFeedback').textContent='';if(!reviewItem){el('reviewQuestion').textContent='全部修復完成！';el('reviewFeedback').textContent='太棒了，繼續太空探險吧！';return}
+ const [id,v]=reviewItem;reviewSeen.push(id);el('reviewQuestion').textContent=v.x+' '+SIGNS[v.m]+' '+v.y+' = ?';const expected=calc(v.m,v.x,v.y,v.rank);el('reviewFeedback').textContent='修復進度：'+(v.streak||0)+' / 2';for(const option of optionsFor(v.m,v.x,v.y,expected,v.rank)){let b=document.createElement('button');b.textContent=option;b.onclick=()=>{if(reviewLocked||b.disabled)return;if(option!==expected){b.disabled=true;reviewMiss=true;v.streak=0;safeWrite(REVIEW_KEY,reviewQueue);el('reviewFeedback').textContent='再試一次，你可以的！';tone(392);return}reviewLocked=true;for(const other of el('reviewOptions').children)other.disabled=true;b.style.background='#70efa3';if(!reviewMiss)v.streak=(v.streak||0)+1;if(v.streak>=2){delete reviewQueue.items[id];el('reviewFeedback').textContent='修復成功！'}else el('reviewFeedback').textContent='答對了！修復進度 '+(v.streak||0)+' / 2';safeWrite(REVIEW_KEY,reviewQueue);reviewBadge();tone(660);tone(880,.15);el('reviewNext').hidden=false};el('reviewOptions').append(b)}}
+function openReview(){if(flightBusy||!el('arrival').hidden)return;stopRecite();reviewSeen=[];reviewQuestion();el('review').hidden=false;el('closeReview').focus()}
+el('atlasBtn').onclick=openAtlas;el('closeAtlas').onclick=()=>closeOverlay('atlas');el('reviewBtn').onclick=openReview;el('closeReview').onclick=()=>closeOverlay('review');el('reviewNext').onclick=reviewQuestion;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el('atlas').hidden)closeOverlay('atlas');else if(!el('review').hidden)closeOverlay('review');else if(!el('flight').hidden)finishFlight()}});
+let phaseTimers=[],flightMode=null,arrivalFactText='';
+function hideFlight(){clearTimeout(flightTimer);for(const t of phaseTimers)clearTimeout(t);phaseTimers=[];el('flight').hidden=true;el('flight').classList.remove('active');flightMode=null}
+function presentArrival(i){arrived=i;const p=planets[i],f=FACTS[i];const visits=exploration.visits[i]||1;arrivalFactText=f[3+((visits-1)%3)];let orb=document.createElement('span');orb.className='orb';setOrb(orb,i);el('arrivalIcon').replaceChildren(orb);el('arrivalName').textContent=p[0]+' '+p[1];el('arrivalFact').replaceChildren();let meta=document.createElement('strong');meta.textContent=f[0]+'｜直徑約地球 '+f[1]+'｜'+f[2];el('arrivalFact').append(meta,document.createElement('br'),document.createTextNode(arrivalFactText));el('arrival').hidden=false;el('continue').focus();tone(523);tone(659,.15);tone(784,.3);arrivalTimer=setTimeout(speakPlanet,500)}
+function finishFlight(){if(!flightMode)return;const e=exploreFor(flightMode);if(!e.pending){hideFlight();return}e.current=(e.current+1)%8;e.pending=false;e.flights=(e.flights||0)+1;exploration.visits[e.current]=(exploration.visits[e.current]||0)+1;saveExplore();hideFlight();flightBusy=true;presentArrival(e.current)}
+function resumePending(){if(quizMode==='seq')return;const e=exploreFor();if(!e.pending)return;flightMode=quizMode;finishFlight()}
+function startFlight(){stopSpeech();flightBusy=true;el('next').hidden=true;flightMode=quizMode;const e=exploreFor();e.pending=true;saveExplore();const next=(e.current+1)%8;setOrb(el('originOrb'),e.current);setOrb(el('targetOrb'),next);el('flightRoute').textContent=planets[e.current][0]+' '+planets[e.current][1]+' → '+planets[next][0]+' '+planets[next][1];el('flightShip').innerHTML=shipHTML(shipRank());el('flightPhase').textContent='引擎啟動・準備起飛！';el('flight').hidden=false;el('flight').classList.remove('active');void el('flight').offsetWidth;el('flight').classList.add('active');el('skipFlight').focus();for(let i=0;i<8;i++)tone(120+i*40,i*.12,.16);phaseTimers.push(setTimeout(()=>el('flightPhase').textContent='穿越太空・前往下一站',1600),setTimeout(()=>el('flightPhase').textContent='接近目的地・準備抵達',4300));flightTimer=setTimeout(finishFlight,6000)}
+el('skipFlight').onclick=finishFlight;
+for(let i=0;i<65;i++){const d=document.createElement('i');d.className='dot';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.width=d.style.height=(1+Math.random()*3)+'px';d.style.animationDelay=-Math.random()*2+'s';el('flightStars').append(d)}
+
 selectMode("mul");
 if("serviceWorker" in navigator){
 navigator.serviceWorker.register("./sw.js").catch(()=>{});
@@ -620,3 +770,4 @@ navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body>
 </html>
+
