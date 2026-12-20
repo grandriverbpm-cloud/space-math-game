@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3.4</title>
+<title>太空數學大冒險 V3.5</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -330,12 +330,39 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
 @media(orientation:landscape) and (max-height:440px){header .tool{width:36px;height:36px;flex-basis:36px}.spaceSheet{max-height:100%}.flightHud{padding:10px}.flightHud h2{font-size:22px}.flightHud p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#flight.active #flightShip,#flight.active #originOrb,#flight.active #targetOrb,#flight.active .flightLine span{animation-duration:.01ms!important}}
 
+/* V3.5 parent dashboard */
+#parent{z-index:40;text-align:left;overscroll-behavior:contain;background:radial-gradient(ellipse at top,#203b69,#0b142b 65%)}
+.parentWrap{max-width:820px;margin:auto;padding-bottom:22px}.parentTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}.parentTop h2{margin:0;font-size:clamp(22px,5vw,30px)}.parentTop p{margin:5px 0 0;color:#a4eaff}
+#parentTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px;position:sticky;top:0;z-index:2;background:#172b4b;padding:6px;border-radius:14px}
+#parentTabs button{background:#ffffff10;color:#e1edff;border-radius:10px;padding:12px 4px;font-size:15px;min-height:44px}#parentTabs button[aria-pressed=true]{background:#ffe078;color:#152445}
+.parentSection{display:grid;gap:12px}.parentCard{background:#17294a;border:1px solid #728bb747;border-radius:16px;padding:clamp(13px,3vw,22px)}.parentCard h3{margin:0 0 12px;font-size:19px;color:#fff}.parentHint{font-size:13px;color:#b6ccec;line-height:1.5;margin:6px 0 12px}
+.parentMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric{background:#1b3055;border-radius:14px;padding:12px 7px;text-align:center;min-width:0}.metric span{display:block;font-size:12px;color:#b7ceea}.metric strong{font-size:clamp(21px,5.4vw,31px);display:block;margin-top:5px;color:#ffe078;overflow-wrap:anywhere}
+.modeRow{display:grid;grid-template-columns:50px minmax(0,1fr) 78px;align-items:center;gap:8px;margin:12px 0;font-size:14px}.modeRow small{text-align:right;color:#c7d9ef}.meter{background:#0b172e;border-radius:20px;height:10px;overflow:hidden}.meter i{display:block;height:100%;background:#67e6bc;border-radius:20px}
+#tableMastery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#tableMastery button{min-height:75px;color:#eef5ff;background:#223b62;border:1px solid #6988ab66;border-radius:11px;padding:9px 2px;font-size:14px;line-height:1.45}#tableMastery button strong{display:block;font-size:20px;color:#ffe078}#tableMastery button small{font-size:11px;color:#bfd6f3}
+#weekGraph{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:108px;gap:5px;align-items:end;margin-top:12px}.weekBar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:#bdd3f2;gap:3px}.weekBar i{width:65%;border-radius:6px 6px 0 0;background:#65d2ee;min-height:2px}#weekRows{font-size:13px;margin-top:10px;line-height:1.8}.weekRow{display:flex;justify-content:space-between;gap:4px;color:#e5eeff;border-bottom:1px solid #ffffff16}
+.settingGrid{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.5fr);align-items:center;gap:10px;margin-bottom:14px}.settingGrid label,.resetRows label{color:#d5e5fc;font-size:14px}
+#parent input,#parent select{background:#0c1b35;border:1px solid #7293c1;color:white;min-width:0;width:100%;padding:10px;border-radius:9px;font-size:16px;min-height:44px}
+.parentActions{display:flex;flex-wrap:wrap;gap:8px}.parentActions .small,.fileButton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-weight:bold}.resetRows{display:grid;gap:8px}.resetRows button{width:100%;border-radius:12px;padding:10px;background:#304c78;color:white;text-align:left;font-size:16px;min-height:54px}.resetRows button small{display:block;font-weight:normal;font-size:12px;color:#d5e2f5;margin-top:4px}.resetRows>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center}.resetRows>div button{grid-column:1/-1}.resetRows .dangerBtn,#confirmReset{background:#9f3444!important;color:white}#confirmReset:disabled{opacity:.5;cursor:not-allowed}#resetConfirm{background:#241d36;border:1px solid #ff9aa9;border-radius:12px;padding:12px;margin-top:14px}#resetConfirm .parentActions{margin-top:10px}#stats{font-size:14px;line-height:1.7;margin-bottom:12px}#profileNotice,#settingsNotice,#backupNotice{font-size:14px;line-height:1.5;color:#96ebdc;margin:8px 0 0}
+@media(max-width:380px){.metric strong{font-size:20px}#tableMastery button{font-size:12px}#tableMastery button strong{font-size:17px}.parentTop .small{padding:9px;font-size:14px}}
+
+#gearPreview{display:grid;place-items:center;height:100px;background:radial-gradient(circle,#2c5078,#0c1535);border-radius:14px;margin:10px 0}#gearPreview .ship{font-size:53px}
+#gearGrid,#specialGrid,#badgeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.gearBtn,.badgeTile{border:1px solid #ffffff26;border-radius:10px;background:#152c50;color:#e9f6ff;padding:10px 4px;min-height:44px;font-size:13px;text-align:center}.gearBtn:disabled{opacity:.5}.badgeTile{opacity:.65}.badgeTile.earned{color:#ffe078;opacity:1;border-color:#ffe078}
+.ship.mod-engine .engine{height:23%;background:linear-gradient(90deg,#ef8056,#fff4b4,#db5a42)}.ship.mod-engine .flame{height:35%}
+.ship.mod-wing .wing{width:115%;left:-7.5%;background:#a6faff}
+.ship .radar,.ship .shield{display:none}
+.ship.mod-shield .shield{display:block;z-index:6;border:2px solid #7cf6ff;box-shadow:0 0 10px #61f7ff80;border-radius:48%;height:88%;width:112%;top:-4%;left:-6%}
+.ship.mod-radar .radar{display:block;z-index:6;left:65%;top:5%;width:26%;height:17%;border:2px solid #f0fdff;border-radius:60% 60% 0 0;transform:rotate(35deg);background:#66cedd}
+.ship.mod-paint .hull{background:linear-gradient(90deg,#b5792a,#fff1a1 48%,#d38a28)}
+.ship.mod-trail .flame{background:linear-gradient(#fff,#63f7ff,#b46aff,transparent);width:35%;left:32%;height:34%;filter:drop-shadow(0 0 4px #82f7ff)}
+#specialQuestion{font-size:clamp(28px,7vw,52px);text-align:center;font-weight:bold}#specialOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#specialFeedback{min-height:30px;text-align:center}#specialContinue{width:100%;background:#70efa3}
+
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.4</small></h1>
+<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.5</small></h1>
 <button class="tool" id="atlasBtn" aria-label="探索地圖與圖鑑" title="探索地圖與圖鑑">🪐</button><button class="tool" id="reviewBtn" aria-label="錯題複習" title="錯題複習">📝</button><button class="tool" id="sound">🔊</button>
 <button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
 </header>
@@ -389,10 +416,39 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
 </div>
 </div>
 
-<div id="parent" hidden>
-<h2>🔒 家長模式</h2>
-<div class="panel" id="stats"></div>
-<p><button class="small" id="closeParent">返回遊戲</button></p>
+<div id="parent" hidden role="dialog" aria-modal="true" aria-label="家長管理中心">
+ <div class="parentWrap">
+ <div class="parentTop"><div><h2>家長管理中心</h2><p id="playerLabel"></p></div><button class="small" id="closeParent">返回遊戲</button></div>
+ <nav id="parentTabs" aria-label="家長功能"><button data-ptab="overview" aria-pressed="true">學習分析</button><button data-ptab="settings" aria-pressed="false">練習設定</button><button data-ptab="storage" aria-pressed="false">存檔管理</button></nav>
+ <section id="parentOverview" class="parentSection">
+ <div id="parentMetrics" class="parentMetrics"></div>
+ <div class="parentCard"><h3>四則運算</h3><div id="modeBars"></div></div>
+ <div class="parentCard"><h3>九九乘法熟練度</h3><p class="parentHint">點選一組乘法，立即進入該組的隨機測驗。熟練度自 V3.5 起記錄。</p><div id="tableMastery"></div></div>
+ <div class="parentCard"><h3>最近七天學習</h3><p class="parentHint">以裝置本地日期記錄；未練習日顯示「—」。學習時間為首次作答前的有效時間（單題最多計 2 分鐘）。</p><div id="dailyGoal"></div><div id="weekGraph"></div><div id="weekRows"></div></div>
+ <div class="parentCard"><h3>需要加強</h3><div id="stats"></div><button id="parentReview" class="small">開始錯題複習</button></div>
+ </section>
+ <section class="parentSection" id="parentSettings" hidden>
+ <div class="parentCard"><h3>練習規則</h3><div class="settingGrid">
+ <label for="pPass">升級答對率</label><select id="pPass"><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option><option value="100">100%</option></select>
+ <label for="pLeg">每站題數</label><select id="pLeg"><option value="5">5 題</option><option value="10">10 題</option><option value="15">15 題</option><option value="20">20 題</option></select>
+ <label for="pGoal">每日題數目標</label><select id="pGoal"><option value="10">10 題</option><option value="20">20 題</option><option value="30">30 題</option><option value="50">50 題</option><option value="0">不設定</option></select>
+ <label for="pGoalMin">每日時間目標</label><select id="pGoalMin"><option value="0">不設定</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option></select><label for="pFlight">飛行動畫</label><select id="pFlight"><option value="on">開啟</option><option value="off">直接抵達</option></select>
+ <label for="pVoice">朗讀語速</label><select id="pVoice"><option value="0.7">慢速</option><option value="0.85">正常</option><option value="1">快速</option></select>
+ <label for="pLanguage">語音語言</label><select id="pLanguage"><option value="both">中英文</option><option value="zh">中文</option><option value="en">英文</option></select>
+ </div><p class="parentHint">仍以每輪 20 題評估升級。每站題數在下一題生效；15 題設定會於第 15 題與第 20 題飛行。每日目標僅供鼓勵，不限制遊玩。</p><button class="small" id="saveParentSettings">儲存設定</button><p id="settingsNotice" role="status"></p></div>
+ <div class="parentCard"><h3>指定練習</h3><div class="settingGrid"><label for="pSubject">科目</label><select id="pSubject"><option value="mul">乘法</option><option value="add">加法</option><option value="sub">減法</option><option value="div">除法</option></select><label for="pRank">固定難度</label><select id="pRank"><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option></select></div><button class="small" id="startParentPractice">開始指定練習</button></div>
+ </section>
+ <section class="parentSection" id="parentStorage" hidden>
+ <div class="parentCard"><h3>玩家存檔</h3><p class="parentHint">各玩家的難度、題庫、圖鑑、錯題與設定獨立。原有玩家資料已自動沿用。</p><div class="settingGrid"><label for="profileSelect">目前玩家</label><select id="profileSelect"></select><label for="newProfileName">新玩家名稱</label><input id="newProfileName" maxlength="24" placeholder="輸入玩家名稱"></div><div class="parentActions"><button class="small" id="switchProfile">切換玩家</button><button class="small" id="createProfile">新增玩家</button></div><p id="profileNotice" role="status"></p></div>
+ <div class="parentCard"><h3>備份及還原</h3><p class="parentHint">匯出目前玩家的 JSON 備份。匯入會建立獨立玩家，不覆寫原有進度。</p><div class="parentActions"><button class="small" id="exportSave">匯出備份</button><label class="small fileButton" for="importSave">匯入備份</label><input type="file" accept=".json,application/json" id="importSave" hidden></div><p id="backupNotice" role="status"></p></div>
+ <div class="parentCard"><h3>重新開始</h3><p class="parentHint">所有重置只作用於目前玩家。請先匯出備份。</p><div class="resetRows">
+ <button id="resetRound">重置目前關卡 <small>重練本輪，保留歷史及收藏</small></button>
+ <div><label for="resetSubject">指定科目</label><select id="resetSubject"><option value="mul">乘法</option><option value="add">加法</option><option value="sub">減法</option><option value="div">除法</option></select><button id="resetMode">科目回到 Lv.1 <small>保留歷史及探索圖鑑</small></button></div>
+ <button id="resetExplore">重置太空探險 <small>回到地球，保留數學紀錄及飛船等級</small></button>
+ <button class="dangerBtn" id="resetAll">全部重置 <small>清除目前玩家全部學習與探險資料</small></button>
+ </div><div id="resetConfirm" hidden><p id="resetDetail"></p><label id="resetLabel" for="resetText">輸入「重置」以確認</label><input id="resetText" autocomplete="off" placeholder="重置"><div class="parentActions"><button class="small" id="cancelReset">取消</button><button class="small dangerBtn" id="confirmReset" disabled>確認重置</button></div></div></div>
+ </section>
+ </div>
 </div>
 
 <div id="flight" class="spaceModal" hidden role="dialog" aria-modal="true" aria-label="火箭飛行">
@@ -404,14 +460,36 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
   <p id="atlasProgress"></p><div class="sunLine"><span class="orb sun" style="--orb:34px"></span><span>太陽 Sun｜恆星<br><small>以下依距離太陽由近到遠排列（大小與距離非實際比例）</small></span></div>
   <div id="atlasMap" class="atlasMap"></div><div class="atlasDetails" id="atlasDetails"></div>
   <h3>飛船收藏</h3><div id="shipCollection"></div><p style="font-size:13px;color:#c5dcff">在自動升級模式達到新難度即可解鎖飛船；固定難度不會提前解鎖。</p>
-  <p style="font-size:12px"><a style="color:#afd9ff" href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">天文知識參考：NASA Solar System</a></p></div>
+  <h3>飛船改裝</h3><div id="energyCount"></div><div id="gearPreview"></div><div id="gearGrid"></div><p class="parentHint">首次答對獲得 1 能量；裝備可隨時卸下或重裝。</p><h3>成就徽章</h3><div id="badgeGrid"></div><h3>特殊太空任務</h3><p id="specialStatus"></p><div id="specialGrid"></div><p style="font-size:12px"><a style="color:#afd9ff" href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">天文知識參考：NASA Solar System</a></p></div>
 </div>
 <div id="review" class="spaceModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
  <div class="spaceSheet"><div class="sheetHead"><h2 id="reviewTitle">⭐ 錯題修復任務</h2><button id="closeReview" class="small">返回</button></div><p id="reviewCount"></p><p id="reviewQuestion"></p><div id="reviewOptions"></div><p id="reviewFeedback" aria-live="polite"></p><button class="small" id="reviewNext" hidden>下一題</button><p style="font-size:13px;color:#c5dcff">同一錯題連續首次答對兩次即可完成修復。此模式不影響原本關卡與升級進度。</p></div>
 </div>
 
+<div id="specialMission" class="spaceModal" hidden role="dialog" aria-modal="true" aria-labelledby="specialTitle"><div class="spaceSheet"><div class="sheetHead"><h2 id="specialTitle"></h2><button class="small" id="closeSpecial">返回圖鑑</button></div><p id="specialProgress"></p><div id="specialQuestion"></div><div id="specialOptions"></div><p id="specialFeedback" aria-live="polite"></p><button class="small" id="specialContinue" hidden>繼續</button><p class="parentHint">特殊任務為額外練習，不影響正式關卡與首次答對率。</p></div></div>
 <script>
 const el=id=>document.getElementById(id);
+// Legacy player's keys remain exactly as before; new players get isolated namespaces.
+const PROFILE_KEY='spaceMathV35Profiles', ACTIVE_KEY='spaceMathV35Active';
+function readGlobal(k,f){try{const r=JSON.parse(localStorage.getItem(k));return r??f}catch{return f}}
+let profiles=readGlobal(PROFILE_KEY,[{id:'legacy',name:'原有玩家'}]);
+if(!Array.isArray(profiles))profiles=[];
+profiles=profiles.filter(p=>p&&typeof p.id==='string'&&/^(legacy|p[0-9a-z]+)$/.test(p.id)&&typeof p.name==='string').slice(0,30);
+if(!profiles.some(p=>p.id==='legacy'))profiles.unshift({id:'legacy',name:'原有玩家'});
+let profileId=readGlobal(ACTIVE_KEY,'legacy');if(!profiles.some(p=>p.id===profileId))profileId='legacy';
+const gameStorage={getItem(k){return localStorage.getItem(profileId==='legacy'?k:profileId+':'+k)},setItem(k,v){localStorage.setItem(profileId==='legacy'?k:profileId+':'+k,v)},removeItem(k){localStorage.removeItem(profileId==='legacy'?k:profileId+':'+k)}};
+const PREF_KEY='spaceMathV35Prefs', ANALYTICS_KEY='spaceMathV35Analytics';
+function readGame(k,f){try{return JSON.parse(gameStorage.getItem(k))??f}catch{return f}}
+const defaults35={pass:90,leg:5,goal:20,goalMin:0,flight:'on',voice:.85,language:'both'};
+let prefs={...defaults35,...readGame(PREF_KEY,{})};
+function normalizePrefs(p){return {pass:[80,90,95,100].includes(p.pass)?p.pass:90,leg:[5,10,15,20].includes(p.leg)?p.leg:5,goal:[0,10,20,30,50].includes(p.goal)?p.goal:20,goalMin:[0,5,10,15,20].includes(p.goalMin)?p.goalMin:0,flight:p.flight==='off'?'off':'on',voice:[.7,.85,1].includes(p.voice)?p.voice:.85,language:['both','zh','en'].includes(p.language)?p.language:'both'}}
+prefs=normalizePrefs(prefs);
+let analytics=readGame(ANALYTICS_KEY,{days:{},tables:{}});if(!analytics||typeof analytics!=='object')analytics={days:{},tables:{}};if(!analytics.days||typeof analytics.days!=='object')analytics.days={};if(!analytics.tables||typeof analytics.tables!=='object')analytics.tables={};
+function dateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function recordAttempt(ok){const day=dateKey(),d=analytics.days[day]||(analytics.days[day]={total:0,correct:0,seconds:0});d.total++;if(ok)d.correct++;d.seconds+=Math.min(120,Math.max(0,(Date.now()-started)/1000));if((quizMode==='mul'||quizMode==='seq')&&a>=2&&a<=9&&b>=1&&b<=9){const t=analytics.tables[a]||(analytics.tables[a]={total:0,correct:0});t.total++;if(ok)t.correct++}try{gameStorage.setItem(ANALYTICS_KEY,JSON.stringify(analytics))}catch{}}
+function threshold(){return Math.ceil(ROUND_SIZE*prefs.pass/100)}
+function renderStars(){el('stars').textContent=roundGoal<=9?'⭐'.repeat(Math.max(0,step))+'☆'.repeat(Math.max(0,roundGoal-step)):'⭐ '+step+' / '+roundGoal}
+
 const planets=[
 ["地球","Earth","🌍","radial-gradient(circle at 35% 30%,#72d58b,#257ec8 55%,#123c88)","地球是我們的家。"],
 ["火星","Mars","🔴","radial-gradient(circle at 30% 30%,#ffc087,#c64e2d 60%,#70251c)","火星又叫紅色星球。"],
@@ -432,14 +510,14 @@ const DECK_KEY='spaceMathV3Decks',MODE_NAMES={mul:'乘法',add:'加法',sub:'減
 let decks={};
 const TRAIN_KEY='spaceMathV33Training',ROUND_SIZE=20,MASTERY=18,LIMITS=[0,10,20,50,100,200];
 let training={},activeRank=1,activeProgress=null,activeTraining=null;
-try{const t=JSON.parse(localStorage.getItem(TRAIN_KEY));if(t&&typeof t==='object'&&!Array.isArray(t))training=t}catch(e){}
+try{const t=JSON.parse(gameStorage.getItem(TRAIN_KEY));if(t&&typeof t==='object'&&!Array.isArray(t))training=t}catch(e){}
 const DIFF_LABELS={add:['10 以內','20 以內','50 以內','100 以內','200 以內'],sub:['10 以內','20 以內','50 以內','100 以內','200 以內'],mul:['九九乘法','10–19 × 個位','20–99 × 個位','兩位 × 兩位','進階兩位乘法'],div:['九九整除','進階整除','兩位數整除','三位數整除','有餘數除法']};
 function validRank(n){return Number.isInteger(n)&&n>=1&&n<=5?n:1}
 function configFor(m){let c=training[m];if(!c||typeof c!=='object'||Array.isArray(c))c=training[m]={kind:'auto',autoLevel:1,fixed:1,progress:{}};c.kind=c.kind==='fixed'?'fixed':'auto';c.autoLevel=validRank(c.autoLevel);c.fixed=validRank(c.fixed);if(!c.progress||typeof c.progress!=='object')c.progress={};return c}
 function progressFor(c,rank){const k=c.kind+rank;let p=c.progress[k];if(!p||!Number.isInteger(p.done)||p.done<0||p.done>ROUND_SIZE||!Number.isInteger(p.first)||p.first<0||p.first>p.done||!Number.isInteger(p.round)||p.round<1)p=c.progress[k]={done:0,first:0,round:1};return p}
-function saveTraining(){try{localStorage.setItem(TRAIN_KEY,JSON.stringify(training))}catch(e){}}
+function saveTraining(){try{gameStorage.setItem(TRAIN_KEY,JSON.stringify(training))}catch(e){}}
 function prepareTraining(m){const c=configFor(m);let rank=c.kind==='auto'?c.autoLevel:c.fixed,p=progressFor(c,rank);
- if(p.done===ROUND_SIZE){const pass=p.first>=MASTERY;p.done=0;p.first=0;p.round++;if(c.kind==='auto'&&pass&&rank<5){rank=++c.autoLevel;p=progressFor(c,rank)}saveTraining()}
+ if(p.done===ROUND_SIZE){const pass=p.first>=threshold();p.done=0;p.first=0;p.round++;if(c.kind==='auto'&&pass&&rank<5){rank=++c.autoLevel;p=progressFor(c,rank)}saveTraining()}
  activeTraining=c;activeRank=rank;activeProgress=p;
 }
 function renderDifficulty(){const hidden=quizMode==='seq'||mode==='recite'&&el('mission').hidden;el('difficultyBar').hidden=hidden;if(hidden)return;
@@ -451,13 +529,13 @@ el('trainingMode').onchange=()=>setTraining(el('trainingMode').value);
 el('difficultySelect').onchange=()=>setTraining(null,el('difficultySelect').value);
 const poolCache=new Map(),validatedDecks=new WeakSet();
 try{
- const s=JSON.parse(localStorage.getItem('mathStats'));
+ const s=JSON.parse(gameStorage.getItem('mathStats'));
  if(s){correct=s.correct||0;total=s.total||0;times=s.times||[];mistakes=s.mistakes||{};modeStats=s.modeStats||{}}
- muted=localStorage.getItem('muted')==='true';
+ muted=gameStorage.getItem('muted')==='true';
 }catch(e){}
-try{decks=JSON.parse(localStorage.getItem(DECK_KEY))||{}}catch(e){}
-function save(){try{localStorage.setItem('mathStats',JSON.stringify({correct,total,times,mistakes,modeStats}));}catch(e){}}
-function saveDecks(){try{localStorage.setItem(DECK_KEY,JSON.stringify(decks))}catch(e){}}
+try{decks=JSON.parse(gameStorage.getItem(DECK_KEY))||{}}catch(e){}
+function save(){try{gameStorage.setItem('mathStats',JSON.stringify({correct,total,times,mistakes,modeStats}));}catch(e){}}
+function saveDecks(){try{gameStorage.setItem(DECK_KEY,JSON.stringify(decks))}catch(e){}}
 
 for(let i=0;i<55;i++){
 const d=document.createElement("i");
@@ -493,12 +571,13 @@ function speak(parts,done){
  stopSpeech();
  if(muted||!('speechSynthesis'in window)){if(done)done();return}
  const token=speechId;
+ if(parts.some(p=>p[1]==='zh-TW')&&parts.some(p=>p[1]==='en-US')&&prefs.language!=='both')parts=parts.filter(p=>p[1]===(prefs.language==='zh'?'zh-TW':'en-US'));
  let i=0;
  function advance(){
    if(token!==speechId)return;
    if(i>=parts.length){if(done)done();return}
    const [text,lang]=parts[i++];
-   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=lang==='en-US'?.82:.85;
+   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=prefs.voice;
    u.onend=advance;u.onerror=advance;speechSynthesis.speak(u)}catch(e){advance()}
  }
  advance();
@@ -522,7 +601,7 @@ function feedback(ok){
  if(!c.bag.length){c.bag=shuffle(pool);if(c.bag[0]===c.last)[c.bag[0],c.bag[1]]=[c.bag[1],c.bag[0]]}
  const f=c.last=c.bag.shift();
  el('message').textContent=(ok?'🎉 ':'💪 ')+f[0]+(f[1]?' '+f[1]:'');
- speak([[f[0],f[2]]],null);
+ speak([[prefs.language==='zh'&&f[1]?f[1]:f[0],prefs.language==='zh'&&f[1]?'zh-TW':f[2]]],null);
 }
 function makePool(m,n=reciteN,rank=activeRank){
  const key=m==='seq'?'seq'+n:m+rank;if(poolCache.has(key))return poolCache.get(key);
@@ -582,13 +661,13 @@ function question(auto=false){
  if(quizMode!=='seq')prepareTraining(quizMode);renderDifficulty();
  activeDeckKey=deckKey(quizMode);activeDeck=deckFor(quizMode);wrong=!!activeDeck.miss;
  [a,b]=activeDeck.items[activeDeck.pos];result=calc(quizMode,a,b);
- roundGoal=quizMode==='seq'?9:5;
+ roundGoal=quizMode==='seq'?9:Math.min(prefs.leg,ROUND_SIZE-Math.floor(activeProgress.done/prefs.leg)*prefs.leg);
  const isTableTest=quizMode==='seq';
  el('mission').classList.toggle('table-test',isTableTest);
- if(isTableTest)step=activeDeck.pos;else{step=activeProgress.done%5;showPlanet()}
+ if(isTableTest)step=activeDeck.pos;else{step=activeProgress.done%prefs.leg;showPlanet()}
  el('level').textContent=isTableTest?reciteN+' 的乘法｜隨機測驗':MODE_NAMES[quizMode]+'｜Lv.'+activeRank+'｜第 '+activeProgress.round+' 輪';
  el('cycle').textContent=isTableTest?'第 '+activeDeck.cycle+' 輪・第 '+(activeDeck.pos+1)+' / 9 題':'第 '+(activeProgress.done+1)+' / '+ROUND_SIZE+' 題';
- el('stars').textContent='⭐'.repeat(step)+'☆'.repeat(roundGoal-step);
+ renderStars();
  el('question').textContent=a+' '+SIGNS[quizMode]+' '+b+' = ?';
  el('message').textContent=isRemainder(quizMode)?'選出正確的商與餘數！':'選出正確答案！';
  const arr=optionsFor(quizMode,a,b,result);
@@ -602,30 +681,30 @@ function answer(n,btn){
  const statMode=quizMode==='seq'?'mul':quizMode;
  const ms=modeStats[statMode]||(modeStats[statMode]={total:0,correct:0});
  if(n!==result){
-  if(!wrong){total++;ms.total++;mistakes[key]=(mistakes[key]||0)+1;wrong=true;activeDeck.miss=true;save();saveDecks();recordReview(quizMode,a,b,activeRank)}
+  if(!wrong){recordAttempt(false);total++;ms.total++;mistakes[key]=(mistakes[key]||0)+1;wrong=true;activeDeck.miss=true;save();saveDecks();recordReview(quizMode,a,b,activeRank)}
   btn.disabled=true;tone(392);tone(440,.12,.17);feedback(false);return;
  }
  locked=true;el('hearQuestion').disabled=true;
- if(!wrong){total++;correct++;ms.total++;ms.correct++;times.push((Date.now()-started)/1000)}
+ if(!wrong){recordAttempt(true);addEnergy(1);total++;correct++;ms.total++;ms.correct++;times.push((Date.now()-started)/1000)}
  save();activeDeck.pos++;activeDeck.miss=false;saveDecks();step++;
- if(quizMode!=='seq'){activeProgress.done++;if(!wrong)activeProgress.first++;saveTraining();if(step===5){exploreFor().pending=true;saveExplore()}}
+ if(quizMode!=='seq'){activeProgress.done++;if(!wrong)activeProgress.first++;saveTraining();if(step===roundGoal){exploreFor().pending=true;saveExplore()}}
  tone(660);tone(880,.13);tone(1046,.26);
  btn.style.background='#70efa3';
  for(const x of el('answers').children)x.disabled=true;
  if(quizMode!=='seq'){el('rocket').className='';void el('rocket').offsetWidth;el('rocket').className='bounce';}
- el('stars').textContent='⭐'.repeat(step)+'☆'.repeat(roundGoal-step);
+ renderStars();
  feedback(true);
  sequenceDone=quizMode==='seq'&&step===9;
  el('next').textContent=sequenceDone?'完成測驗，返回背九九 ✓':step===roundGoal?'🚀 飛往下一站':'下一題 ➜';
  if(sequenceDone){el('cycle').textContent='9 / 9 題已完成';el('message').textContent+='｜9 題全部完成！';}
- if(quizMode!=='seq'&&activeProgress.done===ROUND_SIZE){el('cycle').textContent='20 / 20 題完成';const rate=Math.round(activeProgress.first*100/ROUND_SIZE);const advance=activeTraining.kind==='auto'&&activeProgress.first>=MASTERY&&activeRank<5;el('message').textContent='本輪首次答對 '+rate+'%｜'+(advance?'下一輪升至 Lv.'+(activeRank+1)+'！':activeTraining.kind==='fixed'?'繼續固定難度':activeRank===5?'最高難度，繼續挑戰！':'再練一輪，加油！');}
+ if(quizMode!=='seq'&&activeProgress.done===ROUND_SIZE){el('cycle').textContent='20 / 20 題完成';const rate=Math.round(activeProgress.first*100/ROUND_SIZE);const advance=activeTraining.kind==='auto'&&activeProgress.first>=threshold()&&activeRank<5;el('message').textContent='本輪首次答對 '+rate+'%｜'+(advance?'下一輪升至 Lv.'+(activeRank+1)+'！':activeTraining.kind==='fixed'?'繼續固定難度':activeRank===5?'最高難度，繼續挑戰！':'再練一輪，加油！');}
  el('next').hidden=false;
 }
 function cancelFlight(){
  hideFlight();clearTimeout(arrivalTimer);flightBusy=false;
  el('arrival').hidden=true;el('rocket').className='';
 }
-function launch(){startFlight()}
+function launch(){if(prefs.flight==='off'){flightMode=quizMode;exploreFor().pending=true;finishFlight()}else startFlight()}
 el('next').onclick=()=>{if(!locked||flightBusy)return;
  if(quizMode==='seq'&&step===roundGoal){selectMode('recite');return}
  if(step===roundGoal)launch();else question(true)
@@ -682,21 +761,13 @@ el("sound").textContent=muted?"🔇":"🔊";
 el("sound").onclick=()=>{
 muted=!muted;
 soundIcon();
-try{localStorage.setItem("muted",muted)}catch(e){}
+try{gameStorage.setItem("muted",muted)}catch(e){}
 if(muted)stopRecite();
 if(!muted){tone(660);if(!el("mission").hidden&&!locked)hearQuestion()}
 };
 soundIcon();
 
-function showStats(){
-const rate=total?Math.round(correct/total*100):0;
-const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1):0;
-const list=Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k.replace("x"," × ")+"（"+v+"次）").join("\n");
-el("stats").textContent="首次答對率："+rate+"%\n練習題數："+total+"\n平均首次答對時間："+avg+" 秒\n\n需要加強的題目：\n"+(list||"目前沒有");
-const newModeSummary=Object.entries(modeStats).map(([k,v])=>(MODE_NAMES[k]||k)+'：'+v.total+' 題，首次答對 '+v.correct+' 題').join('\n');
-if(newModeSummary)el('stats').textContent+='\n\n新版各模式紀錄：\n'+newModeSummary;
-el("parent").hidden=false;
-}
+function showStats(){openParent()}
 
 el("lock").onpointerdown=e=>{
 e.preventDefault();
@@ -732,8 +803,8 @@ const SURFACE=[
  'radial-gradient(circle at 35% 33%,#74736f 0 9%,transparent 10%),radial-gradient(circle at 68% 62%,#85817c 0 13%,transparent 14%),radial-gradient(circle at 28% 22%,#e3dcd2,#99948c 54%,#5a5654)',
  'repeating-linear-gradient(23deg,#e1b56c 0%,#f9e1a8 16%,#c99a52 32%)'
 ];
-function safeRead(k,f){try{const obj=JSON.parse(localStorage.getItem(k));return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:f}catch(e){return f}}
-function safeWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function safeRead(k,f){try{const obj=JSON.parse(gameStorage.getItem(k));return obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:f}catch(e){return f}}
+function safeWrite(k,v){try{gameStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let exploration=safeRead(EXP_KEY,{modes:{},visits:{0:1}});if(!exploration.modes||typeof exploration.modes!=='object')exploration.modes={};if(!exploration.visits||typeof exploration.visits!=='object')exploration.visits={0:1};
 let reviewQueue=safeRead(REVIEW_KEY,{items:{},imported:false});if(!reviewQueue.items||typeof reviewQueue.items!=='object')reviewQueue.items={};
 function exploreFor(m=quizMode){if(!['mul','add','sub','div'].includes(m))m='mul';let e=exploration.modes[m];if(!e||!Number.isInteger(e.current)||e.current<0||e.current>=8)e=exploration.modes[m]={current:0,pending:false,flights:0};return e}
@@ -741,7 +812,7 @@ function saveExplore(){safeWrite(EXP_KEY,exploration)}
 function shipRank(){return Math.max(1,...['mul','add','sub','div'].map(m=>configFor(m).autoLevel))}
 function shipHTML(rank){return '<span class="ship s'+rank+'" aria-hidden="true"><i class="wing"></i><i class="pod p1"></i><i class="pod p2"></i><i class="hull"></i><i class="window"></i><i class="engine"></i><i class="flame"></i></span>'}
 function setOrb(node,i){node.style.background=SURFACE[i];node.classList.toggle('ring',i===3)}
-function updateShip(){const rank=shipRank();el('rocket').innerHTML=shipHTML(rank);el('shipCaption').textContent='Lv.'+rank+' '+SHIPS[rank-1]}
+function updateShip(){const rank=shipRank();el('rocket').innerHTML=equippedShipHTML(rank);el('shipCaption').textContent='Lv.'+rank+' '+SHIPS[rank-1]}
 function reviewId(m,x,y,rank){return [m,x,y,rank].join(':')}
 function recordReview(m,x,y,rank,count=1){if(m==='seq'){m='mul';rank=1}const id=reviewId(m,x,y,rank),old=reviewQueue.items[id];reviewQueue.items[id]={m,x,y,rank,errors:(old?.errors||0)+count,streak:0};safeWrite(REVIEW_KEY,reviewQueue);reviewBadge()}
 function reviewBadge(){const n=Object.keys(reviewQueue.items).length;el('reviewBtn').title='錯題複習（'+n+' 題）';el('reviewBtn').setAttribute('aria-label',el('reviewBtn').title)}
@@ -750,7 +821,7 @@ reviewBadge();
 let reviewItem=null,reviewLocked=false,reviewMiss=false,reviewSeen=[];
 function closeOverlay(id){stopSpeech();el(id).hidden=true;const button=id==='atlas'?'atlasBtn':'reviewBtn';el(button).focus()}
 function atlasShow(i){const p=planets[i],f=FACTS[i],visited=!!exploration.visits[i];let d=el('atlasDetails');d.replaceChildren();let h=document.createElement('h3');h.textContent=p[0]+' '+p[1];d.append(h);let meta=document.createElement('p');meta.textContent=f[0]+'｜直徑約地球 '+f[1]+'｜'+f[2];d.append(meta);let info=document.createElement('p');info.textContent=visited?f.slice(3).join(' '):'尚未探索！抵達後解鎖完整知識。';d.append(info);if(visited){let b=document.createElement('button');b.className='small';b.textContent='🔊 聽星球介紹';b.onclick=()=>speak([[p[0]+'。'+f.slice(3).join(''),'zh-TW'],[p[1],'en-US']]);d.append(b)}}
-function openAtlas(){if(flightBusy||!el('arrival').hidden)return;stopRecite();const e=exploreFor();const next=(e.current+1)%8;el('atlasProgress').textContent='已探索 '+Object.keys(exploration.visits).filter(k=>Number(k)>=0&&Number(k)<8&&exploration.visits[k]).length+' / 8｜目前：'+planets[e.current][0]+' → 下一站：'+planets[next][0];let map=el('atlasMap');map.replaceChildren();for(const i of [6,7,0,1,2,3,4,5]){const p=planets[i],b=document.createElement('button'),o=document.createElement('span'),label=document.createElement('span'),tag=document.createElement('small');b.className='mapCell'+(i===e.current?' current':i===next?' next':'')+(exploration.visits[i]?'':' locked');o.className='orb';o.style.setProperty('--orb',[36,28,58,52,42,40,25,34][i]+'px');setOrb(o,i);label.textContent=p[0];tag.textContent=i===e.current?'目前位置':i===next?'下一站':exploration.visits[i]?'已探索':'未探索';b.append(o,label,tag);b.onclick=()=>atlasShow(i);map.append(b)}const unlocked=shipRank();el('shipCollection').innerHTML=SHIPS.map((s,i)=>'<div class="shipBadge '+(i+1===unlocked?'current':i+1>unlocked?'locked':'')+'">'+shipHTML(i+1)+'<span>Lv.'+(i+1)+'</span><span>'+s+'</span></div>').join('');atlasShow(e.current);el('atlas').hidden=false;el('closeAtlas').focus()}
+function openAtlas(){if(flightBusy||!el('arrival').hidden)return;stopRecite();const e=exploreFor();const next=(e.current+1)%8;el('atlasProgress').textContent='已探索 '+Object.keys(exploration.visits).filter(k=>Number(k)>=0&&Number(k)<8&&exploration.visits[k]).length+' / 8｜目前：'+planets[e.current][0]+' → 下一站：'+planets[next][0];let map=el('atlasMap');map.replaceChildren();for(const i of [6,7,0,1,2,3,4,5]){const p=planets[i],b=document.createElement('button'),o=document.createElement('span'),label=document.createElement('span'),tag=document.createElement('small');b.className='mapCell'+(i===e.current?' current':i===next?' next':'')+(exploration.visits[i]?'':' locked');o.className='orb';o.style.setProperty('--orb',[36,28,58,52,42,40,25,34][i]+'px');setOrb(o,i);label.textContent=p[0];tag.textContent=i===e.current?'目前位置':i===next?'下一站':exploration.visits[i]?'已探索':'未探索';b.append(o,label,tag);b.onclick=()=>atlasShow(i);map.append(b)}const unlocked=shipRank();el('shipCollection').innerHTML=SHIPS.map((s,i)=>'<div class="shipBadge '+(i+1===unlocked?'current':i+1>unlocked?'locked':'')+'">'+shipHTML(i+1)+'<span>Lv.'+(i+1)+'</span><span>'+s+'</span></div>').join('');atlasShow(e.current);renderBonus();el('atlas').hidden=false;el('closeAtlas').focus()}
 function reviewQuestion(){const all=Object.entries(reviewQueue.items).filter(([,v])=>v&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&['mul','add','sub','div'].includes(v.m));let candidates=all.filter(([id])=>!reviewSeen.includes(id));if(!candidates.length){reviewSeen=[];candidates=all}candidates.sort((a,b)=>(b[1].errors||0)-(a[1].errors||0));reviewItem=candidates[0]||null;reviewLocked=false;reviewMiss=false;el('reviewCount').textContent='待修復錯題：'+all.length+' 題';el('reviewOptions').replaceChildren();el('reviewNext').hidden=true;el('reviewFeedback').textContent='';if(!reviewItem){el('reviewQuestion').textContent='全部修復完成！';el('reviewFeedback').textContent='太棒了，繼續太空探險吧！';return}
  const [id,v]=reviewItem;reviewSeen.push(id);el('reviewQuestion').textContent=v.x+' '+SIGNS[v.m]+' '+v.y+' = ?';const expected=calc(v.m,v.x,v.y,v.rank);el('reviewFeedback').textContent='修復進度：'+(v.streak||0)+' / 2';for(const option of optionsFor(v.m,v.x,v.y,expected,v.rank)){let b=document.createElement('button');b.textContent=option;b.onclick=()=>{if(reviewLocked||b.disabled)return;if(option!==expected){b.disabled=true;reviewMiss=true;v.streak=0;safeWrite(REVIEW_KEY,reviewQueue);el('reviewFeedback').textContent='再試一次，你可以的！';tone(392);return}reviewLocked=true;for(const other of el('reviewOptions').children)other.disabled=true;b.style.background='#70efa3';if(!reviewMiss)v.streak=(v.streak||0)+1;if(v.streak>=2){delete reviewQueue.items[id];el('reviewFeedback').textContent='修復成功！'}else el('reviewFeedback').textContent='答對了！修復進度 '+(v.streak||0)+' / 2';safeWrite(REVIEW_KEY,reviewQueue);reviewBadge();tone(660);tone(880,.15);el('reviewNext').hidden=false};el('reviewOptions').append(b)}}
 function openReview(){if(flightBusy||!el('arrival').hidden)return;stopRecite();reviewSeen=[];reviewQuestion();el('review').hidden=false;el('closeReview').focus()}
@@ -761,9 +832,87 @@ function hideFlight(){clearTimeout(flightTimer);for(const t of phaseTimers)clear
 function presentArrival(i){arrived=i;const p=planets[i],f=FACTS[i];const visits=exploration.visits[i]||1;arrivalFactText=f[3+((visits-1)%3)];let orb=document.createElement('span');orb.className='orb';setOrb(orb,i);el('arrivalIcon').replaceChildren(orb);el('arrivalName').textContent=p[0]+' '+p[1];el('arrivalFact').replaceChildren();let meta=document.createElement('strong');meta.textContent=f[0]+'｜直徑約地球 '+f[1]+'｜'+f[2];el('arrivalFact').append(meta,document.createElement('br'),document.createTextNode(arrivalFactText));el('arrival').hidden=false;el('continue').focus();tone(523);tone(659,.15);tone(784,.3);arrivalTimer=setTimeout(speakPlanet,500)}
 function finishFlight(){if(!flightMode)return;const e=exploreFor(flightMode);if(!e.pending){hideFlight();return}e.current=(e.current+1)%8;e.pending=false;e.flights=(e.flights||0)+1;exploration.visits[e.current]=(exploration.visits[e.current]||0)+1;saveExplore();hideFlight();flightBusy=true;presentArrival(e.current)}
 function resumePending(){if(quizMode==='seq')return;const e=exploreFor();if(!e.pending)return;flightMode=quizMode;finishFlight()}
-function startFlight(){stopSpeech();flightBusy=true;el('next').hidden=true;flightMode=quizMode;const e=exploreFor();e.pending=true;saveExplore();const next=(e.current+1)%8;setOrb(el('originOrb'),e.current);setOrb(el('targetOrb'),next);el('flightRoute').textContent=planets[e.current][0]+' '+planets[e.current][1]+' → '+planets[next][0]+' '+planets[next][1];el('flightShip').innerHTML=shipHTML(shipRank());el('flightPhase').textContent='引擎啟動・準備起飛！';el('flight').hidden=false;el('flight').classList.remove('active');void el('flight').offsetWidth;el('flight').classList.add('active');el('skipFlight').focus();for(let i=0;i<8;i++)tone(120+i*40,i*.12,.16);phaseTimers.push(setTimeout(()=>el('flightPhase').textContent='穿越太空・前往下一站',1600),setTimeout(()=>el('flightPhase').textContent='接近目的地・準備抵達',4300));flightTimer=setTimeout(finishFlight,6000)}
+function startFlight(){stopSpeech();flightBusy=true;el('next').hidden=true;flightMode=quizMode;const e=exploreFor();e.pending=true;saveExplore();const next=(e.current+1)%8;setOrb(el('originOrb'),e.current);setOrb(el('targetOrb'),next);el('flightRoute').textContent=planets[e.current][0]+' '+planets[e.current][1]+' → '+planets[next][0]+' '+planets[next][1];el('flightShip').innerHTML=equippedShipHTML(shipRank());el('flightPhase').textContent='引擎啟動・準備起飛！';el('flight').hidden=false;el('flight').classList.remove('active');void el('flight').offsetWidth;el('flight').classList.add('active');el('skipFlight').focus();for(let i=0;i<8;i++)tone(120+i*40,i*.12,.16);phaseTimers.push(setTimeout(()=>el('flightPhase').textContent='穿越太空・前往下一站',1600),setTimeout(()=>el('flightPhase').textContent='接近目的地・準備抵達',4300));flightTimer=setTimeout(finishFlight,6000)}
 el('skipFlight').onclick=finishFlight;
 for(let i=0;i<65;i++){const d=document.createElement('i');d.className='dot';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.width=d.style.height=(1+Math.random()*3)+'px';d.style.animationDelay=-Math.random()*2+'s';el('flightStars').append(d)}
+
+const SAVE_KEYS=['mathStats',DECK_KEY,TRAIN_KEY,EXP_KEY,REVIEW_KEY,'muted',PREF_KEY,ANALYTICS_KEY,'spaceMathV35Rewards'];
+const modeList=['add','sub','mul','div'];
+function pRate(s){return s&&s.total>0?Math.round(s.correct/s.total*100):null}
+function parentNode(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function parentProfile(){return profiles.find(p=>p.id===profileId)||profiles[0]}
+function parentTab(tab){for(const b of document.querySelectorAll('[data-ptab]'))b.setAttribute('aria-pressed',String(b.dataset.ptab===tab));for(const [k,id] of [['overview','parentOverview'],['settings','parentSettings'],['storage','parentStorage']])el(id).hidden=k!==tab}
+function renderParent(){
+ el('playerLabel').textContent='目前玩家：'+parentProfile().name;
+ const m=el('parentMetrics');m.replaceChildren();
+ for(const [name,val] of [['累積答題',total+' 題'],['首次答對率',total?Math.round(correct/total*100)+'%':'—'],['平均首次答對',times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1)+' 秒':'—']]){const box=parentNode('div','metric');box.append(parentNode('span','',name),parentNode('strong','',val));m.append(box)}
+ const bars=el('modeBars');bars.replaceChildren();
+ for(const k of modeList){const s=modeStats[k],rate=pRate(s),row=parentNode('div','modeRow'),bar=parentNode('div','meter'),fill=parentNode('i');fill.style.width=(rate??0)+'%';bar.append(fill);row.append(parentNode('span','',MODE_NAMES[k]),bar,parentNode('small','',rate===null?'尚無紀錄':rate+'% · '+s.total+'題'));bars.append(row)}
+ const table=el('tableMastery');table.replaceChildren();for(let n=2;n<=9;n++){const s=analytics.tables[n],rate=pRate(s),b=parentNode('button','');b.append(parentNode('span','',n+' 的乘法'),parentNode('strong','',rate===null?'—':rate+'%'),parentNode('small','',s&&s.total?s.total+' 題':'尚無紀錄'));b.onclick=()=>{el('parent').hidden=true;selectMode('recite');reciteN=n;reciteI=1;renderRecite();el('seqStart').onclick()};table.append(b)}
+ const days=el('weekGraph'),rows=el('weekRows');days.replaceChildren();rows.replaceChildren();const now=new Date();let weekTotal=0,weekCorrect=0,weekSeconds=0;for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const key=dateKey(d),s=analytics.days[key],rate=pRate(s),bar=parentNode('div','weekBar'),fill=parentNode('i');fill.style.height=(rate===null?2:Math.max(2,rate*.65))+'px';bar.append(parentNode('span','',rate===null?'—':rate+'%'),fill,parentNode('span','',(d.getMonth()+1)+'/'+d.getDate()));days.append(bar);if(s){weekTotal+=s.total;weekCorrect+=s.correct;weekSeconds+=s.seconds||0}const row=parentNode('div','weekRow');row.append(parentNode('span','',key.slice(5)),parentNode('span','',s?s.total+'題 · '+Math.round((s.seconds||0)/60)+'分 · '+(rate??'—')+'%':'—'));rows.append(row)}
+ const today=analytics.days[dateKey()]?.total||0;el('dailyGoal').textContent='今日 '+today+' 題'+(prefs.goal?'／目標 '+prefs.goal+' 題'+(today>=prefs.goal?' 🎉 已達成！':''):'')+(prefs.goalMin?'｜有效時間 '+Math.round((analytics.days[dateKey()]?.seconds||0)/60)+' / '+prefs.goalMin+' 分鐘':'')+'｜本週 '+weekTotal+' 題 · '+Math.round(weekSeconds/60)+' 分鐘 · '+(weekTotal?Math.round(weekCorrect/weekTotal*100)+'%':'—');
+ el('stats').textContent=Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k.replace('x',' × ')+'（'+v+' 次）').join('\n')||'目前沒有歷史錯題';el('parentReview').textContent='開始錯題複習（'+Object.keys(reviewQueue.items).length+' 題）';
+ const bindings={pPass:prefs.pass,pLeg:prefs.leg,pGoal:prefs.goal,pGoalMin:prefs.goalMin,pFlight:prefs.flight,pVoice:prefs.voice,pLanguage:prefs.language};for(const [id,v] of Object.entries(bindings))el(id).value=String(v);
+ const sel=el('profileSelect');sel.replaceChildren();for(const p of profiles){const o=parentNode('option','',p.name);o.value=p.id;sel.append(o)}sel.value=profileId;
+}
+function openParent(){stopRecite();renderParent();parentTab('overview');cancelReset();el('parent').hidden=false;el('closeParent').focus()}
+for(const b of document.querySelectorAll('[data-ptab]'))b.onclick=()=>{parentTab(b.dataset.ptab);cancelReset()};
+el('parentReview').onclick=()=>{el('parent').hidden=true;openReview()};
+el('saveParentSettings').onclick=()=>{const next=normalizePrefs({pass:Number(el('pPass').value),leg:Number(el('pLeg').value),goal:Number(el('pGoal').value),goalMin:Number(el('pGoalMin').value),flight:el('pFlight').value,voice:Number(el('pVoice').value),language:el('pLanguage').value});try{gameStorage.setItem(PREF_KEY,JSON.stringify(next));prefs=next;el('settingsNotice').textContent='設定已儲存，下一題起生效。'}catch{el('settingsNotice').textContent='存檔空間不足，設定未更改。'}};
+el('startParentPractice').onclick=()=>{const m=el('pSubject').value,rank=validRank(Number(el('pRank').value));if(!modeList.includes(m))return;const c=configFor(m);c.kind='fixed';c.fixed=rank;saveTraining();el('parent').hidden=true;selectMode(m,true)};
+function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function activateProfile(id){try{localStorage.setItem(ACTIVE_KEY,JSON.stringify(id));location.reload()}catch{el('profileNotice').textContent='無法切換：瀏覽器拒絕存檔。'}}
+function addPlayer(name,data=null){if(profiles.length>=30)throw Error('最多 30 個玩家。');const id=newId(), written=[];try{if(data){for(const k of SAVE_KEYS){if(Object.hasOwn(data,k)){localStorage.setItem(id+':'+k,data[k]);written.push(k)}}}const next=[...profiles,{id,name}];localStorage.setItem(PROFILE_KEY,JSON.stringify(next));profiles=next;return id}catch(e){for(const k of written)try{localStorage.removeItem(id+':'+k)}catch{}throw Error('儲存失敗，可能是瀏覽器空間不足。')}}
+el('switchProfile').onclick=()=>{const id=el('profileSelect').value;if(id!==profileId&&profiles.some(p=>p.id===id))activateProfile(id)};
+el('createProfile').onclick=()=>{const name=el('newProfileName').value.trim().slice(0,24);if(!name){el('profileNotice').textContent='請輸入玩家名稱。';return}try{const id=addPlayer(name);activateProfile(id)}catch(e){el('profileNotice').textContent=e.message}};
+function exportData(){const data={};for(const k of SAVE_KEYS){const v=gameStorage.getItem(k);if(v!==null)data[k]=v}return {format:'space-math-save',version:1,player:parentProfile().name,exportedAt:new Date().toISOString(),data}}
+function downloadBackup(){try{const payload=exportData(),blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='space-math-'+dateKey()+'-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);el('backupNotice').textContent='已開啟備份下載。請確認檔案已儲存。'}catch(e){el('backupNotice').textContent='無法匯出備份。'}}
+el('exportSave').onclick=downloadBackup;
+const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const safeNum=(v,max=1e9)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max;
+function validateBackup(payload){if(!plain(payload)||payload.format!=='space-math-save'||payload.version!==1||!plain(payload.data))throw Error('無法辨識這個遊戲備份。');const data={};for(const [k,v] of Object.entries(payload.data)){if(!SAVE_KEYS.includes(k)||typeof v!=='string')throw Error('備份包含不支援的欄位。');if(k==='muted'){if(!['true','false'].includes(v))throw Error('聲音設定格式錯誤。');data[k]=v;continue}let obj;try{obj=JSON.parse(v)}catch{throw Error('備份內容損壞。')}if(!plain(obj))throw Error('備份資料格式錯誤。');const walk=(x,depth=0)=>{if(depth>12)throw Error('備份結構異常。');if(x&&typeof x==='object'){for(const [key,val] of Object.entries(x)){if(['__proto__','constructor','prototype'].includes(key))throw Error('備份包含不安全欄位。');walk(val,depth+1)}}};walk(obj);
+if(k==='mathStats'){if(!safeNum(obj.total)||!safeNum(obj.correct)||obj.correct>obj.total||!Array.isArray(obj.times)||!obj.times.every(t=>safeNum(t))||!plain(obj.mistakes)||!Object.values(obj.mistakes).every(n=>safeNum(n))||!plain(obj.modeStats)||!Object.values(obj.modeStats).every(s=>plain(s)&&safeNum(s.total)&&safeNum(s.correct)&&s.correct<=s.total))throw Error('學習統計格式錯誤。')}
+if(k===TRAIN_KEY){if(!Object.entries(obj).every(([m,c])=>modeList.includes(m)&&plain(c)&&plain(c.progress)))throw Error('難度設定格式錯誤。')}
+if(k===DECK_KEY){if(!Object.values(obj).every(d=>plain(d)&&Array.isArray(d.items)&&d.items.length<=21000&&d.items.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isInteger(n)&&n>=0&&n<=999))))throw Error('題庫格式錯誤。')}
+if(k===EXP_KEY){if(!plain(obj.modes)||!plain(obj.visits)||!Object.values(obj.visits).every(n=>safeNum(n)))throw Error('探索紀錄格式錯誤。')}
+if(k===REVIEW_KEY){if(!plain(obj.items)||!Object.values(obj.items).every(t=>plain(t)&&modeList.includes(t.m)&&Number.isInteger(t.x)&&t.x>=0&&t.x<=999&&Number.isInteger(t.y)&&t.y>=0&&t.y<=999&&(t.m!=='div'||t.y>0)&&t.rank>=1&&t.rank<=5&&safeNum(t.errors)&&safeNum(t.streak)))throw Error('錯題資料格式錯誤。')}
+if(k===ANALYTICS_KEY){if(!plain(obj.days)||!plain(obj.tables)||!Object.values(obj.days).every(t=>plain(t)&&safeNum(t.total)&&safeNum(t.correct)&&t.correct<=t.total&&safeNum(t.seconds))||!Object.values(obj.tables).every(t=>plain(t)&&safeNum(t.total)&&safeNum(t.correct)&&t.correct<=t.total))throw Error('每日統計格式錯誤。')}
+if(k==='spaceMathV35Rewards'&&(!safeNum(obj.energy)||!['owned','equipped','missions','badges'].every(k=>Array.isArray(obj[k]))))throw Error('獎勵資料格式錯誤。');data[k]=v}return data}
+el('importSave').onchange=async()=>{const f=el('importSave').files?.[0];if(!f)return;try{if(f.size>4*1024*1024)throw Error('備份超過 4 MB。');const payload=JSON.parse(await f.text()),data=validateBackup(payload);const name=(String(payload.player||'玩家').slice(0,16)+'（還原）');const id=addPlayer(name,data);renderParent();el('profileSelect').value=id;el('backupNotice').textContent='備份已匯入成新玩家，請按「切換玩家」開始使用。'}catch(e){el('backupNotice').textContent='未匯入：'+e.message}finally{el('importSave').value=''}};
+let pendingReset=null;
+function cancelReset(){pendingReset=null;el('resetConfirm').hidden=true;el('resetText').value='';el('confirmReset').disabled=true}
+function chooseReset(kind){const subject=el('resetSubject').value;pendingReset={kind,subject};const detail={round:'重新開始目前關卡，保留歷史統計及圖鑑。',mode:MODE_NAMES[subject]+'回到 Lv.1；保留歷史、其他科目與探索收藏。',explore:'所有科目的太空位置、八大行星收藏與特殊任務回到初始，保留數學、錯題、飛船與成就。',all:'清除這位玩家所有遊戲進度、學習記錄、錯題、裝備與設定；其他玩家不受影響。'}[kind];el('resetDetail').textContent='玩家：'+parentProfile().name+'。'+detail+' 建議先備份。';el('resetText').value='';el('confirmReset').disabled=true;el('resetConfirm').hidden=false;el('resetText').focus()}
+function resetPlayer(kind,subject){
+ if(kind==='all'){for(const k of SAVE_KEYS)gameStorage.removeItem(k);return}
+ if(kind==='explore'){gameStorage.setItem(EXP_KEY,JSON.stringify({modes:{},visits:{0:1}}));rewards.missions=[];saveReward();return}
+ if(kind==='mode'){if(!modeList.includes(subject))throw Error('科目錯誤');delete training[subject];exploreFor(subject).pending=false;gameStorage.setItem(EXP_KEY,JSON.stringify(exploration));for(const key of Object.keys(decks)){if(key===subject||key.startsWith(subject+'Lv')||(subject==='mul'&&key.startsWith('seqRandom')))delete decks[key]}gameStorage.setItem(TRAIN_KEY,JSON.stringify(training));gameStorage.setItem(DECK_KEY,JSON.stringify(decks));return}
+ if(kind==='round'){if(quizMode==='seq'){delete decks[deckKey('seq')];gameStorage.setItem(DECK_KEY,JSON.stringify(decks));return}const m=modeList.includes(quizMode)?quizMode:'mul',c=configFor(m),r=c.kind==='auto'?c.autoLevel:c.fixed,p=progressFor(c,r);p.done=0;p.first=0;delete decks[deckKey(m)];exploreFor(m).pending=false;gameStorage.setItem(TRAIN_KEY,JSON.stringify(training));gameStorage.setItem(DECK_KEY,JSON.stringify(decks));gameStorage.setItem(EXP_KEY,JSON.stringify(exploration))}
+}
+for(const [id,kind] of [['resetRound','round'],['resetMode','mode'],['resetExplore','explore'],['resetAll','all']])el(id).onclick=()=>chooseReset(kind);
+el('resetText').oninput=()=>{el('confirmReset').disabled=el('resetText').value.trim()!=='重置'};
+el('cancelReset').onclick=cancelReset;
+el('confirmReset').onclick=()=>{if(!pendingReset||el('resetText').value.trim()!=='重置')return;try{resetPlayer(pendingReset.kind,pendingReset.subject);location.reload()}catch(e){el('resetDetail').textContent='重置未完成：'+e.message}};
+
+// Optional bonuses unlock independently of the grade ladder.
+const REWARD_KEY='spaceMathV35Rewards';
+let rewards=readGame(REWARD_KEY,null);if(!rewards||typeof rewards!=='object'||Array.isArray(rewards))rewards={energy:correct,owned:[],equipped:[],missions:[],badges:[]};
+if(!safeNum(rewards.energy))rewards.energy=0;
+for(const key of ['owned','equipped','missions','badges'])if(!Array.isArray(rewards[key]))rewards[key]=[];
+const mods=[['engine','強化引擎',10],['wing','展翼裝甲',20],['shield','能量護盾',30],['radar','探索雷達',40],['paint','金色塗裝',50],['trail','極光尾焰',60]];
+const specialSites=[['🌙','月球','月球是地球的天然衛星。'],['🛰️','國際太空站','太空站大約每 90 分鐘繞地球一圈。'],['🪨','小行星帶','火星與木星軌道之間有主要的小行星帶。'],['☄️','彗星','彗星接近太陽時，冰與塵埃可形成彗髮和尾巴。'],['🔵','冥王星','冥王星是矮行星，不是八大行星之一。'],['🌌','銀河系','太陽系位於銀河系之中。']];
+function saveReward(){safeWrite(REWARD_KEY,rewards)}
+function addEnergy(n){rewards.energy+=n;saveReward()}
+function visitedCount(){return Object.keys(exploration.visits).filter(k=>Number(k)>=0&&Number(k)<8&&exploration.visits[k]).length}
+function rewardBadges(){const rules=[['planet','行星探險家',visitedCount()===8],['ship','飛船指揮官',shipRank()>=2],['math','數學達人',correct>=100],['galaxy','銀河探險家',rewards.missions.length===specialSites.length]];for(const [k,n,pass] of rules)if(pass&&!rewards.badges.includes(k))rewards.badges.push(k);saveReward();return rules}
+function equippedShipHTML(rank){const safe=mods.map(m=>m[0]).filter(k=>rewards.equipped.includes(k)).map(k=>' mod-'+k).join('');return shipHTML(rank).replace('ship s'+rank,'ship s'+rank+safe).replace('</span>','<i class="radar"></i><i class="shield"></i></span>')}
+function renderBonus(){const e=el('energyCount');e.textContent='太空能量：'+rewards.energy;const g=el('gearGrid');g.replaceChildren();const preview=el('gearPreview');preview.innerHTML=equippedShipHTML(shipRank());for(const [k,label,cost] of mods){const owned=rewards.owned.includes(k),equipped=rewards.equipped.includes(k),b=parentNode('button','gearBtn',label+'｜'+(equipped?'卸下':owned?'裝備':cost+' 能量'));b.disabled=!owned&&rewards.energy<cost;b.onclick=()=>{if(!rewards.owned.includes(k)){if(rewards.energy<cost)return;rewards.energy-=cost;rewards.owned.push(k)}if(rewards.equipped.includes(k))rewards.equipped=rewards.equipped.filter(x=>x!==k);else rewards.equipped.push(k);saveReward();updateShip();renderBonus()};g.append(b)}
+const bd=el('badgeGrid');bd.replaceChildren();for(const [k,name] of rewardBadges()){const n=parentNode('span','badgeTile'+(rewards.badges.includes(k)?' earned':''),(rewards.badges.includes(k)?'🏅 ':'🔒 ')+name);bd.append(n)}
+const ms=el('specialGrid');ms.replaceChildren();const unlocked=visitedCount()===8;el('specialStatus').textContent=unlocked?'八大行星探索完成！特殊任務 '+rewards.missions.length+' / 6':'探索完八大行星後開啟六個特殊任務（'+visitedCount()+' / 8）';specialSites.forEach(([icon,name],i)=>{const b=parentNode('button','gearBtn',icon+' '+name+(rewards.missions.includes(i)?' ✓':''));b.disabled=!unlocked;b.onclick=()=>startSpecial(i);ms.append(b)})}
+let specialId=-1,specialStep=0,specialLocked=false;
+function startSpecial(i){if(visitedCount()!==8||!specialSites[i])return;stopSpeech();specialId=i;specialStep=0;el('atlas').hidden=true;el('specialMission').hidden=false;el('specialTitle').textContent=specialSites[i][0]+' '+specialSites[i][1]+' 任務';specialQuestion()}
+function specialQuestion(){specialLocked=false;el('specialContinue').hidden=true;const f=el('specialFeedback');f.textContent='';const choices=el('specialOptions');choices.replaceChildren();if(specialStep>=3){const first=!rewards.missions.includes(specialId);if(first){rewards.missions.push(specialId);addEnergy(10)}rewardBadges();el('specialQuestion').textContent='任務完成！';el('specialProgress').textContent=first?'取得 10 太空能量！':'再次完成探索！';f.textContent=specialSites[specialId][2];speak([[specialSites[specialId][2],'zh-TW']]);return}
+el('specialProgress').textContent='第 '+(specialStep+1)+' / 3 題';const m=['add','mul','sub','div'][(specialId+specialStep)%4],pool=makePool(m,2,1),[x,y]=pool[Math.floor(Math.random()*pool.length)],result=calc(m,x,y,1);el('specialQuestion').textContent=x+' '+SIGNS[m]+' '+y+' = ?';for(const n of optionsFor(m,x,y,result,1)){const b=parentNode('button','answer',String(n));b.onclick=()=>{if(specialLocked||b.disabled)return;if(n!==result){b.disabled=true;f.textContent='再試一次！';tone(392);return}specialLocked=true;for(const c of choices.children)c.disabled=true;b.style.background='#70efa3';specialStep++;f.textContent='答對了！';tone(660);el('specialContinue').hidden=false};choices.append(b)}}
+el('specialContinue').onclick=specialQuestion;el('closeSpecial').onclick=()=>{stopSpeech();el('specialMission').hidden=true;openAtlas()};
 
 selectMode("mul");
 if("serviceWorker" in navigator){
@@ -772,4 +921,5 @@ navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body>
 </html>
+
 
