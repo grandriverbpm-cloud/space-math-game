@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3.5</title>
+<title>太空數學大冒險 V3.5.3</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -362,7 +362,7 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
 <body>
 <main>
 <header>
-<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.5</small></h1>
+<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.5.3</small></h1>
 <button class="tool" id="atlasBtn" aria-label="探索地圖與圖鑑" title="探索地圖與圖鑑">🪐</button><button class="tool" id="reviewBtn" aria-label="錯題複習" title="錯題複習">📝</button><button class="tool" id="sound">🔊</button>
 <button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
 </header>
@@ -435,7 +435,9 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
  <label for="pGoalMin">每日時間目標</label><select id="pGoalMin"><option value="0">不設定</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option></select><label for="pFlight">飛行動畫</label><select id="pFlight"><option value="on">開啟</option><option value="off">直接抵達</option></select>
  <label for="pVoice">朗讀語速</label><select id="pVoice"><option value="0.7">慢速</option><option value="0.85">正常</option><option value="1">快速</option></select>
  <label for="pLanguage">語音語言</label><select id="pLanguage"><option value="both">中英文</option><option value="zh">中文</option><option value="en">英文</option></select>
- </div><p class="parentHint">仍以每輪 20 題評估升級。每站題數在下一題生效；15 題設定會於第 15 題與第 20 題飛行。每日目標僅供鼓勵，不限制遊玩。</p><button class="small" id="saveParentSettings">儲存設定</button><p id="settingsNotice" role="status"></p></div>
+ <label for="pEnglishVoice">英文聲音</label><select id="pEnglishVoice"><option value="">系統預設</option></select>
+ <label for="pChineseVoice">中文聲音</label><select id="pChineseVoice"><option value="">系統預設</option></select>
+ </div><p class="parentHint">可選固定聲音或隨機聲音；男女聲依裝置提供的聲線而異，可先試聽辨識。低音效果只是降低音高，並非真正的男聲。</p><div class="reciteControls" style="display:flex;flex-wrap:wrap;gap:8px"><button class="small" id="previewEnglishVoice">🔊 試聽英文</button><button class="small" id="previewChineseVoice">🔊 試聽中文</button></div><p id="voiceChoiceNotice" class="parentHint" role="status"></p><p class="parentHint">仍以每輪 20 題評估升級。每站題數在下一題生效；15 題設定會於第 15 題與第 20 題飛行。每日目標僅供鼓勵，不限制遊玩。</p><button class="small" id="saveParentSettings">儲存設定</button><p id="settingsNotice" role="status"></p></div>
  <div class="parentCard"><h3>指定練習</h3><div class="settingGrid"><label for="pSubject">科目</label><select id="pSubject"><option value="mul">乘法</option><option value="add">加法</option><option value="sub">減法</option><option value="div">除法</option></select><label for="pRank">固定難度</label><select id="pRank"><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option></select></div><button class="small" id="startParentPractice">開始指定練習</button></div>
  </section>
  <section class="parentSection" id="parentStorage" hidden>
@@ -480,9 +482,10 @@ let profileId=readGlobal(ACTIVE_KEY,'legacy');if(!profiles.some(p=>p.id===profil
 const gameStorage={getItem(k){return localStorage.getItem(profileId==='legacy'?k:profileId+':'+k)},setItem(k,v){localStorage.setItem(profileId==='legacy'?k:profileId+':'+k,v)},removeItem(k){localStorage.removeItem(profileId==='legacy'?k:profileId+':'+k)}};
 const PREF_KEY='spaceMathV35Prefs', ANALYTICS_KEY='spaceMathV35Analytics';
 function readGame(k,f){try{return JSON.parse(gameStorage.getItem(k))??f}catch{return f}}
-const defaults35={pass:90,leg:5,goal:20,goalMin:0,flight:'on',voice:.85,language:'both'};
+const defaults35={pass:90,leg:5,goal:20,goalMin:0,flight:'on',voice:.85,language:'both',englishVoice:'',chineseVoice:''};
 let prefs={...defaults35,...readGame(PREF_KEY,{})};
-function normalizePrefs(p){return {pass:[80,90,95,100].includes(p.pass)?p.pass:90,leg:[5,10,15,20].includes(p.leg)?p.leg:5,goal:[0,10,20,30,50].includes(p.goal)?p.goal:20,goalMin:[0,5,10,15,20].includes(p.goalMin)?p.goalMin:0,flight:p.flight==='off'?'off':'on',voice:[.7,.85,1].includes(p.voice)?p.voice:.85,language:['both','zh','en'].includes(p.language)?p.language:'both'}}
+function validVoiceChoice(v){return typeof v==='string'&&v.length<=512?v:''}
+function normalizePrefs(p){return {pass:[80,90,95,100].includes(p.pass)?p.pass:90,leg:[5,10,15,20].includes(p.leg)?p.leg:5,goal:[0,10,20,30,50].includes(p.goal)?p.goal:20,goalMin:[0,5,10,15,20].includes(p.goalMin)?p.goalMin:0,flight:p.flight==='off'?'off':'on',voice:[.7,.85,1].includes(p.voice)?p.voice:.85,language:['both','zh','en'].includes(p.language)?p.language:'both',englishVoice:validVoiceChoice(p.englishVoice),chineseVoice:validVoiceChoice(p.chineseVoice)}}
 prefs=normalizePrefs(prefs);
 let analytics=readGame(ANALYTICS_KEY,{days:{},tables:{}});if(!analytics||typeof analytics!=='object')analytics={days:{},tables:{}};if(!analytics.days||typeof analytics.days!=='object')analytics.days={};if(!analytics.tables||typeof analytics.tables!=='object')analytics.tables={};
 function dateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -566,6 +569,16 @@ o.stop(t+duration);
 }catch(e){}
 }
 
+// V3.5.3: optional system voice choices. Default keeps the original V3.5 behavior.
+const lastVoiceByLang={};
+function voiceOptions(lang){try{const list=window.speechSynthesis.getVoices();const prefix=lang.slice(0,2).toLowerCase();return list.filter(v=>v.lang.toLowerCase().startsWith(prefix)).sort((a,b)=>Number(b.lang.toLowerCase()===lang.toLowerCase())-Number(a.lang.toLowerCase()===lang.toLowerCase()))}catch(e){return []}}
+function voiceKey(v){return 'voice:'+v.voiceURI+'|'+v.lang}
+function applyVoiceChoice(u,lang,choice){if(!choice)return;if(choice==='@low'){u.pitch=.75;return}const list=voiceOptions(lang);let chosen;if(choice==='@random'){const other=list.filter(v=>voiceKey(v)!==lastVoiceByLang[lang]);const pool=other.length?other:list;if(pool.length)chosen=pool[Math.floor(Math.random()*pool.length)]}else chosen=list.find(v=>voiceKey(v)===choice);if(chosen){u.voice=chosen;u.lang=chosen.lang;lastVoiceByLang[lang]=voiceKey(chosen)}}
+function fillVoiceSelect(id,lang,selection){const sel=el(id);sel.replaceChildren();const opts=[['','系統預設（原版）'],['@random','隨機聲音'],['@low','低音效果（非男聲保證）']];const voices=voiceOptions(lang);for(const v of voices)opts.push([voiceKey(v),v.name+' ('+v.lang+')']);if(selection&&!opts.some(x=>x[0]===selection))opts.push([selection,'原選擇（目前無法使用）']);for(const [value,label] of opts){const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o)}sel.value=selection||''}
+function renderVoiceChoices(useDraft=false){fillVoiceSelect('pEnglishVoice','en-US',useDraft?el('pEnglishVoice').value:prefs.englishVoice);fillVoiceSelect('pChineseVoice','zh-TW',useDraft?el('pChineseVoice').value:prefs.chineseVoice);el('voiceChoiceNotice').textContent='此裝置可用：英文 '+voiceOptions('en-US').length+' 種、中文 '+voiceOptions('zh-TW').length+' 種。'}
+function previewVoice(lang){stopSpeech();const note=el('voiceChoiceNotice');if(muted){note.textContent='遊戲聲音已關閉，請先開啟右上角喇叭。';return}if(!('speechSynthesis' in window)){note.textContent='此裝置不支援系統朗讀。';return}const token=speechId;try{const u=new SpeechSynthesisUtterance(lang==='en-US'?'Welcome, space explorer! Seven times eight.':'歡迎你，太空探險家！準備起飛！');u.lang=lang;u.rate=Number(el('pVoice').value)||.85;applyVoiceChoice(u,lang,el(lang==='en-US'?'pEnglishVoice':'pChineseVoice').value);note.textContent='正在試聽'+(u.voice?'：'+u.voice.name:'…');u.onend=()=>{if(token===speechId)note.textContent='試聽完成，喜歡這個聲音請儲存設定。'};u.onerror=()=>{if(token===speechId)note.textContent='試聽失敗，請選擇另一種聲音。'};speechSynthesis.speak(u)}catch(e){note.textContent='無法試聽，請選擇另一種聲音。'}}
+el('previewEnglishVoice').onclick=()=>previewVoice('en-US');el('previewChineseVoice').onclick=()=>previewVoice('zh-TW');
+if(window.speechSynthesis?.addEventListener)window.speechSynthesis.addEventListener('voiceschanged',()=>{if(!el('parent').hidden)renderVoiceChoices(true)});
 function stopSpeech(){speechId++;try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(e){}}
 function speak(parts,done){
  stopSpeech();
@@ -577,7 +590,7 @@ function speak(parts,done){
    if(token!==speechId)return;
    if(i>=parts.length){if(done)done();return}
    const [text,lang]=parts[i++];
-   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=prefs.voice;
+   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=prefs.voice;applyVoiceChoice(u,lang,lang.startsWith('zh')?prefs.chineseVoice:prefs.englishVoice);
    u.onend=advance;u.onerror=advance;speechSynthesis.speak(u)}catch(e){advance()}
  }
  advance();
@@ -843,6 +856,7 @@ function parentNode(tag,cls,txt){const n=document.createElement(tag);if(cls)n.cl
 function parentProfile(){return profiles.find(p=>p.id===profileId)||profiles[0]}
 function parentTab(tab){for(const b of document.querySelectorAll('[data-ptab]'))b.setAttribute('aria-pressed',String(b.dataset.ptab===tab));for(const [k,id] of [['overview','parentOverview'],['settings','parentSettings'],['storage','parentStorage']])el(id).hidden=k!==tab}
 function renderParent(){
+ renderVoiceChoices();
  el('playerLabel').textContent='目前玩家：'+parentProfile().name;
  const m=el('parentMetrics');m.replaceChildren();
  for(const [name,val] of [['累積答題',total+' 題'],['首次答對率',total?Math.round(correct/total*100)+'%':'—'],['平均首次答對',times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1)+' 秒':'—']]){const box=parentNode('div','metric');box.append(parentNode('span','',name),parentNode('strong','',val));m.append(box)}
@@ -858,7 +872,7 @@ function renderParent(){
 function openParent(){stopRecite();renderParent();parentTab('overview');cancelReset();el('parent').hidden=false;el('closeParent').focus()}
 for(const b of document.querySelectorAll('[data-ptab]'))b.onclick=()=>{parentTab(b.dataset.ptab);cancelReset()};
 el('parentReview').onclick=()=>{el('parent').hidden=true;openReview()};
-el('saveParentSettings').onclick=()=>{const next=normalizePrefs({pass:Number(el('pPass').value),leg:Number(el('pLeg').value),goal:Number(el('pGoal').value),goalMin:Number(el('pGoalMin').value),flight:el('pFlight').value,voice:Number(el('pVoice').value),language:el('pLanguage').value});try{gameStorage.setItem(PREF_KEY,JSON.stringify(next));prefs=next;el('settingsNotice').textContent='設定已儲存，下一題起生效。'}catch{el('settingsNotice').textContent='存檔空間不足，設定未更改。'}};
+el('saveParentSettings').onclick=()=>{const next=normalizePrefs({pass:Number(el('pPass').value),leg:Number(el('pLeg').value),goal:Number(el('pGoal').value),goalMin:Number(el('pGoalMin').value),flight:el('pFlight').value,voice:Number(el('pVoice').value),language:el('pLanguage').value,englishVoice:el('pEnglishVoice').value,chineseVoice:el('pChineseVoice').value});try{gameStorage.setItem(PREF_KEY,JSON.stringify(next));prefs=next;el('settingsNotice').textContent='設定已儲存，下一題起生效。'}catch{el('settingsNotice').textContent='存檔空間不足，設定未更改。'}};
 el('startParentPractice').onclick=()=>{const m=el('pSubject').value,rank=validRank(Number(el('pRank').value));if(!modeList.includes(m))return;const c=configFor(m);c.kind='fixed';c.fixed=rank;saveTraining();el('parent').hidden=true;selectMode(m,true)};
 function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function activateProfile(id){try{localStorage.setItem(ACTIVE_KEY,JSON.stringify(id));location.reload()}catch{el('profileNotice').textContent='無法切換：瀏覽器拒絕存檔。'}}
