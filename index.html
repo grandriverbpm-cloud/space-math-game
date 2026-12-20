@@ -284,6 +284,8 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
 .mapCell.current{border:2px solid #7cf7e2;background:#184b60}.mapCell.next{border:2px dashed #ffe078}.mapCell.locked .orb{filter:saturate(.48);opacity:.65}
 .orb{display:block;position:relative;flex:none;width:var(--orb,44px);height:var(--orb,44px);border-radius:50%;box-shadow:inset -7px -5px 9px #0007,0 0 12px #b5dcff33}
 .orb.ring:after{content:'';position:absolute;border:3px solid #d5ba8e;border-radius:50%;width:150%;height:28%;left:-29%;top:34%;transform:rotate(-25deg)}
+.mapCell .orb.ring:after{width:112%;left:-8%;border-width:2px}
+@media(max-width:420px){.mapCell .orb.ring{--orb:42px!important}}
 .orb.sun{background:radial-gradient(circle,#fff7bc,#ffcf46 45%,#f46f18);box-shadow:0 0 20px #ffb847}
 .mapCell small{font-size:10px;line-height:1.2;min-height:12px}
 .sunLine{display:flex;align-items:center;gap:12px;color:#ffe078;padding:8px 4px 14px}
