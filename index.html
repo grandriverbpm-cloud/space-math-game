@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101638">
 <link rel="manifest" href="manifest.webmanifest">
-<title>太空數學大冒險 V3.5</title>
+<title>太空數學大冒險 V3.5.1</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -362,7 +362,7 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
 <body>
 <main>
 <header>
-<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.5</small></h1>
+<h1>🚀 太空數學大冒險 <small style="font-size:.54em;color:#a4eaff;white-space:nowrap">V3.5.1</small></h1>
 <button class="tool" id="atlasBtn" aria-label="探索地圖與圖鑑" title="探索地圖與圖鑑">🪐</button><button class="tool" id="reviewBtn" aria-label="錯題複習" title="錯題複習">📝</button><button class="tool" id="sound">🔊</button>
 <button class="tool" id="lock" aria-label="長按兩秒開啟家長模式">🔒</button>
 </header>
@@ -384,7 +384,7 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
 <p id="level"></p><p id="cycle"></p>
 <div id="stars"></div>
 <div id="question"></div>
-<button class="small" id="hearQuestion">🔊 聽英文題目</button><div id="answers"></div>
+<button class="small" id="hearQuestion" aria-live="polite" data-voice-state="idle">🔊 聽英文題目</button><div id="answers"></div>
 <p id="message"></p>
 <button class="small" id="next" hidden>下一題 ➜</button>
 </div></div>
@@ -451,6 +451,7 @@ header h1{font-size:clamp(15px,3.7vw,28px)}
  </div>
 </div>
 
+<div id="audioStart" class="spaceModal" hidden role="dialog" aria-modal="true" aria-labelledby="audioStartTitle"><div class="spaceSheet" style="max-width:420px"><h2 id="audioStartTitle">🚀 準備起飛！</h2><p>點一下啟用聲音，立即聽第一道英文題目。</p><button id="audioBegin" style="width:100%;margin:8px 0">🔊 開始並啟用朗讀</button><button id="silentBegin" class="small" style="width:100%">靜音開始</button></div></div>
 <div id="flight" class="spaceModal" hidden role="dialog" aria-modal="true" aria-label="火箭飛行">
   <div class="flightScene" id="flightScene"><div id="flightStars"></div><div id="originOrb" class="orb flightPlanet"></div><div id="targetOrb" class="orb flightPlanet"></div><div id="flightShip"></div></div>
   <div class="flightHud"><div><h2 id="flightRoute"></h2><p id="flightPhase">準備起飛！</p><div class="flightLine"><span></span></div></div><button id="skipFlight" class="small">跳過動畫 · 直接抵達</button></div>
@@ -551,7 +552,7 @@ function tone(freq,delay=0,duration=.15){
 if(muted)return;
 try{
 audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-audio.resume();
+if(audio.state!=='running')audio.resume().catch(()=>{});
 const o=audio.createOscillator();
 const g=audio.createGain();
 const t=audio.currentTime+delay;
@@ -566,22 +567,51 @@ o.stop(t+duration);
 }catch(e){}
 }
 
-function stopSpeech(){speechId++;try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(e){}}
-function speak(parts,done){
+// V3.5.1: pre-recorded English math, independent of installed system voices.
+const VOICE_CUES={"0":[0.0,0.696688],"1":[0.696688,0.680125],"2":[1.376812,0.609437],"3":[1.98625,0.776188],"4":[2.762437,0.628062],"5":[3.3905,0.692187],"6":[4.082687,0.623687],"7":[4.706375,0.721125],"8":[5.4275,0.53425],"9":[5.96175,0.687125],"10":[6.648875,0.639],"11":[7.287875,0.880062],"12":[8.167938,0.874625],"13":[9.042563,0.819],"14":[9.861562,0.879375],"15":[10.740937,0.823562],"16":[11.5645,0.90975],"17":[12.47425,0.984938],"18":[13.459188,0.80025],"19":[14.259438,0.9265],"20":[15.185937,0.790625],"30":[15.976562,0.623812],"40":[16.600375,0.709187],"50":[17.309562,0.704125],"60":[18.013687,0.933937],"70":[18.947625,0.9075],"80":[19.855125,0.582375],"90":[20.4375,0.825187],"100":[21.262687,0.924875],"200":[22.187562,0.913438],"300":[23.101,0.932813],"400":[24.033812,0.969187],"500":[25.003,1.027625],"600":[26.030625,1.082812],"700":[27.113437,1.097125],"800":[28.210563,0.994687],"900":[29.20525,1.042125],"plus":[30.247375,0.5895],"minus":[30.836875,0.74375],"times":[31.580625,0.770062],"divided by":[32.350687,1.028938]};
+let voiceBytes=null,voiceBuffer=null,voiceDecode=null,voiceSources=[],activeUtterance=null,nativeWatch=null;
+function voiceStatus(state){const h=el('hearQuestion');h.dataset.voiceState=state;h.textContent=({loading:'🔊 準備語音…',playing:'🔊 朗讀中…',done:'🔊 再聽一次',error:'⚠️ 朗讀失敗・重試',muted:'🔇 點此開啟朗讀'})[state]||'🔊 聽英文題目'}
+function preloadVoice(){if(!voiceBytes&&typeof fetch==='function'){voiceBytes=fetch('./question-voice.mp3',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('voice asset');return r.arrayBuffer()}).catch(()=>{voiceBytes=null;return null})}return voiceBytes}
+function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const p=audio.state==='running'?Promise.resolve():audio.resume();p.catch(()=>{});return p}catch(e){return Promise.resolve()}}
+async function loadVoice(){if(voiceBuffer)return voiceBuffer;if(!voiceDecode){voiceDecode=(async()=>{const bytes=await preloadVoice();if(!bytes||!audio)throw Error('voice unavailable');return new Promise((resolve,reject)=>{const p=audio.decodeAudioData(bytes.slice(0),resolve,reject);if(p&&p.then)p.then(resolve,reject)})})().then(v=>{voiceBuffer=v;return v}).finally(()=>voiceDecode=null)}return voiceDecode}
+function numberVoice(n){if(!Number.isInteger(n)||n<0||n>999)return [];if(VOICE_CUES[n])return [String(n)];if(n>=100)return [String(Math.floor(n/100)*100),...numberVoice(n%100)];return [String(Math.floor(n/10)*10),String(n%10)]}
+function questionVoiceKeys(x,y,m){return [...numberVoice(x),EN_OP[m],...numberVoice(y)]}
+function stopSpeech(){speechId++;clearTimeout(nativeWatch);nativeWatch=null;for(const src of voiceSources){try{src.stop();src.disconnect()}catch(e){}}voiceSources=[];if(activeUtterance){activeUtterance=null;try{window.speechSynthesis.cancel()}catch(e){}}voiceStatus(muted?'muted':'idle')}
+function speak(parts,done,failed,finished){
  stopSpeech();
- if(muted||!('speechSynthesis'in window)){if(done)done();return}
+ if(muted||!('speechSynthesis'in window)){if(failed)failed();if(done)done();return}
  const token=speechId;
  if(parts.some(p=>p[1]==='zh-TW')&&parts.some(p=>p[1]==='en-US')&&prefs.language!=='both')parts=parts.filter(p=>p[1]===(prefs.language==='zh'?'zh-TW':'en-US'));
- let i=0;
+ let i=0,hadError=false;
  function advance(){
    if(token!==speechId)return;
-   if(i>=parts.length){if(done)done();return}
+   if(i>=parts.length){if(finished&&!hadError)finished();if(done)done();return}
    const [text,lang]=parts[i++];
-   try{const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=prefs.voice;
-   u.onend=advance;u.onerror=advance;speechSynthesis.speak(u)}catch(e){advance()}
+   try{const synth=window.speechSynthesis,u=new SpeechSynthesisUtterance(text);activeUtterance=u;u.lang=lang;u.rate=prefs.voice;
+   const voices=synth.getVoices();const exact=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));if(exact)u.voice=exact;
+   const finish=err=>{if(token!==speechId||activeUtterance!==u)return;clearTimeout(nativeWatch);activeUtterance=null;if(err){hadError=true;if(failed)failed()}advance()};
+   u.onend=()=>finish(false);u.onerror=()=>finish(true);synth.resume();synth.speak(u);
+   nativeWatch=setTimeout(()=>{if(activeUtterance===u){try{synth.cancel()}catch(e){}finish(true)}},Math.max(8000,text.length*230));}catch(e){hadError=true;if(failed)failed();advance()}
  }
  advance();
 }
+async function playQuestionVoice(){
+ stopSpeech();if(muted){voiceStatus('muted');return}
+ const token=speechId,keys=questionVoiceKeys(a,b,quizMode),phrase=englishQuestion()+'?';voiceStatus('loading');
+ const fallback=()=>{if(token!==speechId||muted)return;speak([[phrase,'en-US']],null,()=>voiceStatus('error'),()=>voiceStatus('done'));if(el('hearQuestion').dataset.voiceState==='idle')voiceStatus('playing')};
+ try{
+   const ready=unlockAudio(),buffer=await loadVoice();await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('audio locked')),2500))]);
+   if(token!==speechId||muted)return;
+   if(!audio||audio.state!=='running'||keys.some(k=>!VOICE_CUES[k]))throw Error('audio unavailable');
+   let t=audio.currentTime+.04;const rate=prefs.voice;
+   voiceStatus('playing');
+   keys.forEach((k,i)=>{const [offset,duration]=VOICE_CUES[k],src=audio.createBufferSource();src.buffer=buffer;src.playbackRate.value=rate;src.connect(audio.destination);voiceSources.push(src);src.start(t,offset,duration);t+=duration/rate+.025;
+   if(i===keys.length-1)src.onended=()=>{if(token===speechId){voiceSources=[];voiceStatus('done')}}});
+ }catch(e){if(token!==speechId)return;for(const src of voiceSources){try{src.stop();src.disconnect()}catch(e){}}voiceSources=[];fallback()}
+}
+function beginAudio(enable){muted=!enable;try{gameStorage.setItem('muted',String(muted))}catch(e){}soundIcon();el('audioStart').hidden=true;if(enable){unlockAudio();hearQuestion()}else voiceStatus('muted')}
+el('audioBegin').onclick=()=>beginAudio(true);
+el('silentBegin').onclick=()=>beginAudio(false);
 function speakPlanet(){
  const p=planets[arrived];
  speak([['恭喜你抵達'+p[0]+'！'+arrivalFactText,'zh-TW'],['Welcome to '+p[1]+'!','en-US']]);
@@ -646,7 +676,7 @@ function optionsFor(m,x,y,answer,rank=activeRank){
  return shuffle([answer,...shuffle(others).slice(0,2)]);
 }
 function englishQuestion(){return a+' '+EN_OP[quizMode]+' '+b}
-function hearQuestion(){if(!locked&&!flightBusy)speak([[englishQuestion()+'?','en-US']])}
+function hearQuestion(){if(locked||flightBusy)return;playQuestionVoice()}
 
 function showPlanet(){
 const i=exploreFor().current,p=planets[i];
@@ -715,7 +745,7 @@ el('continue').onclick=()=>{
  question(true);
 };
 el('replay').onclick=speakPlanet;
-el('hearQuestion').onclick=hearQuestion;
+el('hearQuestion').onclick=()=>{if(muted){muted=false;soundIcon();try{gameStorage.setItem('muted','false')}catch(e){}}hearQuestion()};
 const digits=['零','一','二','三','四','五','六','七','八','九'];
 function chineseNumber(n){return n<10?digits[n]:(n<20?'十':digits[Math.floor(n/10)]+'十')+(n%10?digits[n%10]:'')}
 function recitePhrase(n,i){return digits[n]+digits[i]+(n*i<10?'得':'')+chineseNumber(n*i)}
@@ -915,6 +945,8 @@ el('specialProgress').textContent='第 '+(specialStep+1)+' / 3 題';const m=['ad
 el('specialContinue').onclick=specialQuestion;el('closeSpecial').onclick=()=>{stopSpeech();el('specialMission').hidden=true;openAtlas()};
 
 selectMode("mul");
+preloadVoice();
+if(el('arrival').hidden)el('audioStart').hidden=false;
 if("serviceWorker" in navigator){
 navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
